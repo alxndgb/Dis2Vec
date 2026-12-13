@@ -1,0 +1,8 @@
+# DisAtlas web interface, on top of the repository requirements (same pattern as requirements-retrain.txt):
+#   .venv/bin/pip install -r requirements.txt -r webapp/requirements.txt
+# No deep-learning stack: pair scores are embedding cosines (disatlas.model).
+fastapi==0.162.0
+starlette==1.10.0
+uvicorn==0.54.0
+pydantic==2.14.0
+httpx==0.28.1

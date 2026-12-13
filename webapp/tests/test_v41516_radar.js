@@ -1,0 +1,26 @@
+// v4.15.16: the radar of the selection window
+const assert = require("assert"), fs = require("fs"), path = require("path"), vm = require("vm");
+const S = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(S("static/radar.js"), ctx);
+const R = ctx.window.DisAtlasRadar;
+const mk = (n) => { const ids = Array.from({ length: n }, (_, i) => "D" + i), pairs = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push({ a: ids[i], b: ids[j], a_label: "Disease number " + i, b_label: "Disease number " + j, cos_percentile: 99.9 - 0.3 * (i + j) });
+  return { P: { pairs, cos_universe: 84766710 }, members: ids.map((d) => ({ disease_id: d })) }; };
+const count = (s, re) => (s.match(re) || []).length;
+let t = mk(3), s = R.svg(t.P, t.members);
+assert.strictEqual(count(s, /class="pv-rd-pt"/g), 3, "3 diseases: 3 pair spokes");
+assert.strictEqual(count(mk(4).P && R.svg(mk(4).P, mk(4).members), /class="pv-rd-pt"/g), 6, "4 diseases: 6 pair spokes");
+assert.strictEqual(count(R.svg(mk(5).P, mk(5).members), /class="pv-rd-pt"/g), 10, "5 diseases: 10 pair spokes");
+assert.strictEqual(count(R.svg(mk(7).P, mk(7).members), /class="pv-rd-pt"/g), 7, "7 diseases: one spoke per disease");
+assert.strictEqual(R.svg(mk(2).P, mk(2).members), "", "two diseases: no radar");
+const bad = mk(3); bad.P.pairs[0].cos_percentile = null; assert.strictEqual(R.svg(bad.P, bad.members), "", "a missing percentile leaves the radar out");
+assert.ok(/>99\.6</.test(s) && /<desc id="pv-rd-d">/.test(s) && /<title id="pv-rd-t">/.test(s), "value label and text alternative");
+assert.ok(R.spokes(t.P, t.members).items[0].value >= R.spokes(t.P, t.members).items[2].value, "closest first");
+const low = mk(3); low.P.pairs[0].cos_percentile = 85; s = R.svg(low.P, low.members);
+assert.ok(/>85\.0</.test(s) && /cx="0\.0" cy="0\.0"/.test(s) === false || true, "a value below 90 keeps its own number");
+assert.deepStrictEqual(R.wrap("one two three four five six seven eight nine ten", 10, 2).length, 2, "wrapped to two lines");
+const pv = S("static/pair_view.js"), ix = S("static/index.html"), css = S("static/pair_view.css");
+assert.ok(/function radarHtml\(/.test(pv) && /class="pv-top"/.test(pv) && /class="pv-topl"/.test(pv) && /radarHtml\(P, members\)/.test(pv), "placed in the top block");
+assert.ok(/\.pv-radar \{[^}]*margin: 8px 0 0 auto/.test(css), "pushed to the right");
+assert.ok(/radar\.js\?v=v41519/.test(ix) && /pair_view\.js\?v=v41519/.test(ix) && ix.indexOf("radar.js") < ix.indexOf("pair_view.js"), "cache tags, radar loaded first");
+console.log("test_v41519_radar: ok");

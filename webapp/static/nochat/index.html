@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../root.js"></script>
+<script>
+/* /nochat/: this page uses no language model. DisAtlasNoChat hides the assistant-only buttons in shared code; the
+   fetch wrapper (1) sends the page's relative API calls to /api/ and (2) refuses any request to the assistant routes. */
+window.DisAtlasNoChat = true;
+window.DisAtlasNoChatBlocked = [];
+(function () {
+  var f = window.fetch;
+  window.fetch = function (u, o) {
+    try {
+      var x = new URL(String((u && u.url) || u), document.baseURI);
+      var R = window.DisAtlasRoot || "", p = x.pathname;     // R: app root under a proxy prefix (root.js), "" at /
+      if (R && p.indexOf(R + "/") === 0) p = p.slice(R.length);
+      if (p.indexOf("/nochat/api/") === 0) { p = p.slice(7); x.pathname = R + p; u = x.toString(); }
+      if (p.indexOf("/api/chat") === 0) {
+        window.DisAtlasNoChatBlocked.push(p);
+        return Promise.reject(new Error("the assistant is not available on this page"));
+      }
+    } catch (e) { /* leave the request as it is */ }
+    return f.call(window, u, o);
+  };
+  if (navigator.sendBeacon) {
+    var sb = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = function (u, d) { return String(u).indexOf("/api/chat") >= 0 ? false : sb(u, d); };
+  }
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DisAtlas (no assistant)</title>
+<link rel="stylesheet" href="../style.css?v=v4144">
+<link rel="stylesheet" href="../map.css?v=v4144">
+<link rel="stylesheet" href="../guide.css?v=v41522">
+<link rel="stylesheet" href="../class_paint.css?v=v41513">
+<link rel="stylesheet" href="../pair_view.css?v=v41519">
+<link rel="stylesheet" href="../nochat/nochat.css?v=v41526">
+</head>
+<body class="nochat">
+<header title="DisAtlas — hover for version and release details">
+  <h1><i class="hico ico-atlas" aria-hidden="true"></i>DisAtlas</h1>
+  <span id="app-version" class="app-version" title="Web app version">webapp …</span>
+  <span class="meta">disease-similarity atlas (final DisAtlas model, cosine)</span>
+  <span class="nc-flag" title="This page has no chat and makes no language-model calls. Everything on it comes from the atlas data.">no assistant · no language model</span>
+  <label class="release-pick"><i class="hico ico-layers" aria-hidden="true"></i>Release
+    <select id="release-select" disabled><option>loading…</option></select>
+  </label>
+  <span id="release-status" class="meta"></span>
+  <a id="settings-link" class="app-version standalone-link" href="#" role="button" title="Show the current settings (read-only)">settings</a>
+</header>
+
+<div id="highlight-bar" class="highlight-bar" hidden>
+  <span id="highlight-text"></span>
+  <button id="highlight-clear" type="button">clear highlight</button>
+</div>
+
+<div id="nc-note" class="nc-note" role="status" hidden></div>
+<main class="nc-main">
+<div class="nc-left">
+  <section class="panel qbar" id="panel-search" aria-label="Search diseases and biology">
+    <div class="qfield"><i class="qico ico-disease" aria-hidden="true"></i><div class="search" id="search-query"></div></div>
+    <div class="qfield qfield-bio" id="guide-panel"><i class="qico ico-gene" aria-hidden="true"></i><div id="guide-entry"></div></div>
+    <div class="qfield qfield-drug" hidden title="the release data have no drug tables"><i class="qico ico-drug" aria-hidden="true"></i><div class="search" id="search-drug"></div>
+      <div id="drug-card" class="card muted">No drug selected.</div></div>
+    <div id="query-card" class="card muted" hidden>No query disease selected.</div>
+  </section>
+
+  <section class="panel" id="map-panel" aria-label="Disease map"></section>
+
+  <div id="header-selected" class="selected-bar empty" role="status" aria-live="polite"></div>
+
+  <section id="briefing-card" aria-label="Disease briefing" hidden></section>
+
+</div>
+<div id="nc-splitter" class="splitter nc-splitter" role="separator" aria-orientation="vertical" aria-controls="nc-right" aria-label="Resize the table panel" title="Drag to resize · double-click to reset" tabindex="0"></div>
+<div class="nc-right" id="nc-right">
+  <section class="panel nc-intro" id="nc-intro" aria-label="About DisAtlas" hidden>
+    <h2><i class="hico ico-atlas" aria-hidden="true"></i>Select a disease to start</h2>
+    <ol class="nc-steps">
+      <li>Type a disease name or ID in the <b>Disease</b> box above the map, or click a point on the map.</li>
+      <li>The <b>Top-K table</b> appears here: the diseases whose predicted mechanisms are most similar to the one you chose.</li>
+      <li>Click a row in the table to compare the two diseases and see the neighbours they share.</li>
+    </ol>
+    <p><button type="button" id="nc-example" class="nc-example">Try an example: atypical hemolytic-uremic syndrome</button></p>
+    <h3>What is DisAtlas?</h3>
+    <p>DisAtlas is a map of diseases arranged by how similar their underlying mechanisms are predicted to be. Each point on the map is a disease, and diseases with similar predicted mechanisms tend to sit close together. Colours show clusters of related diseases. The map is a two-dimensional layout, so distances on it are approximate; the table gives the scores.</p>
+    <p>The scores come from the final DisAtlas model: five disease embeddings (seeds 4707&ndash;4711) learned from a graph built from disease&ndash;gene, phenotype and gene-function associations. The score of a pair is the <b>cosine</b> similarity of the two disease embeddings, averaged over the five seeds; the table shows it &plusmn; its sd across the seeds. You can restrict the list to rare or common diseases.</p>
+    <p class="meta">A high score is a model prediction of mechanistic similarity. It is not evidence that two diseases share a cause or a treatment. This page makes no language-model calls: everything on it comes from the atlas data.</p>
+    <p class="meta">You can also open a disease directly from the address: <code>?disease=MONDO:0016244</code>. Optional settings: <code>&amp;k=</code> (10&ndash;500), <code>&amp;class=rare|common</code>, <code>&amp;zoom=0</code> (no opening zoom), <code>&amp;release=</code>.</p>
+  </section>
+  <section class="panel" id="panel-neigh">
+    <h2><i class="hico ico-net" aria-hidden="true"></i>Top-K neighbours</h2>
+    <div class="controls">
+      <label>k <select id="nb-k"><option>25</option><option selected>50</option><option>100</option><option>150</option><option>200</option><option>250</option><option>300</option><option>350</option><option>400</option><option>450</option><option>500</option></select></label>
+      <label>rank by <select id="nb-by"><option value="probability">score (cosine)</option></select></label>
+      <label>class <select id="nb-class"><option value="">all</option><option value="rare">rare</option><option value="common">common</option></select></label>
+      <label class="nb-prio" title="Infectious diseases share immune and complement links with many conditions, so they are listed after disease-specific neighbours. Scores are unchanged."><input type="checkbox" id="nb-prio" checked> disease-specific first</label>
+      <button id="nb-csv" disabled>Download CSV</button>
+      <span id="nb-meta" class="meta"></span>
+    </div>
+    <div id="nb-error" class="error" hidden></div>
+    <div class="table-wrap">
+      <table id="nb-table">
+        <thead><tr><th title="position in this list (display order)">pos.</th><th title="rank by score (unchanged by the display order)">rank</th><th>disease_id</th><th>label</th><th>class</th><th>cancer</th><th>score ± sd</th><th>cosine</th></tr></thead>
+        <tbody><tr><td colspan="8" class="muted">Select a query disease.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="meta">Click a row to use it as disease B and see the neighbours the two share. <b>rank</b> is the score rank; <b>pos.</b> is the position in this list.</p>
+    <div id="tr-box" class="tr-box" hidden>
+      <div class="tr-head"><b>Shared neighbours</b> <span id="tr-title" class="meta"></span>
+        <label class="nb-prio" title="Turn off to show every shared neighbour, in score order"><input type="checkbox" id="tr-rules" checked> apply display rules</label>
+        <button type="button" class="tr-help-b" aria-expanded="false" aria-controls="tr-help">ⓘ about these rules</button></div>
+      <div id="tr-help" class="tr-help meta" hidden></div>
+      <div id="tr-body"></div>
+      <div id="tw-box" class="tw-box">
+        <div class="tr-head"><b>Shared evidence</b> <span class="meta">what carries the walk between A and B</span>
+          <label class="nb-prio" title="How the shared evidence is ordered. Shares are unchanged either way.">order <select id="tw-rank"><option value="specificity">most specific first</option><option value="contribution">largest share first</option></select></label></div>
+        <div id="tw-body"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="nc-info">
+  <section class="panel" id="panel-info">
+    <details id="info-details">
+      <summary><h2 class="inline"><i class="hico ico-info" aria-hidden="true"></i>Release info</h2></summary>
+      <div id="info-error" class="error" hidden></div>
+      <div id="info-body" class="muted">Not loaded.</div>
+    </details>
+  </section>
+</div>
+</main>
+
+<footer>Active release: <span id="footer-release">—</span></footer>
+<script>/* v4.15.26: this page never changes its own address; the query string is set only by whoever links to it. The main app script
+   would otherwise write release= into it. Runs before any other script. */
+(function () { try { var H = window.history; H.replaceState = function () {}; H.pushState = function () {}; } catch (e) { /* ignore */ } })();</script>
+<script src="../nb_order.js?v=v460"></script>
+  <script src="../shading.js?v=v4100"></script>
+  <script src="../app.js?v=v4159c"></script>
+<script src="../map.js?v=v41523" defer></script>
+<script src="../modes.js?v=v41011" defer></script>
+<script src="../drugs.js?v=v4141" defer></script>
+<script src="../guide.js?v=v41522" defer></script>
+<script src="../tablefit.js?v=v41102" defer></script>
+<script src="../rail.js?v=v41105" defer></script>
+<script src="../vendor/mini-md.js?v=v452" defer></script>
+<script src="../radar.js?v=v41519" defer></script>
+<script src="../pair_view.js?v=v41519" defer></script>
+<script src="../hover_link.js?v=v4141" defer></script>
+<script src="../class_paint.js?v=v41513" defer></script>
+<script src="../settings.js?v=v4104" defer></script>
+<script src="../layout.js?v=v41016" defer></script>
+<script src="../nochat/nochat.js?v=v41526" defer></script>
+<script src="../version.js"></script>
+</body>
+</html>

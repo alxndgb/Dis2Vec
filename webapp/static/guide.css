@@ -1,0 +1,89 @@
+/* DisAtlas guide layer (guide.js) */
+#guide-panel { margin: 0; }
+.gd-head { margin-bottom: 6px; }
+.gd-search { position: relative; max-width: 560px; }
+.gd-search input { width: 100%; padding: 7px 10px; font-size: 13px; }
+.gd-dd { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; background: #fff; border: 1px solid var(--border, #d8dce3); border-radius: 4px; max-height: 320px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+.gd-dd[hidden] { display: none; }
+.gd-opt { padding: 5px 8px; cursor: pointer; border-bottom: 1px solid var(--hover, #edf0f4); font-size: 12px; }
+.gd-opt:hover, .gd-opt.active { background: var(--hover, #edf0f4); }
+.gd-none { padding: 8px; color: var(--muted, #6b7280); font-size: 12px; }
+.gd-kind { display: inline-block; min-width: 54px; text-align: center; font-size: 10px; padding: 1px 5px; border-radius: 9px; color: #fff; margin-right: 4px; }
+.gd-k-gene { background: #4575b4; } .gd-k-pathway { background: #1b9e77; } .gd-k-process { background: #b8860b; }
+.gd-res { margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--border, #d8dce3); border-radius: 5px; }
+.gd-res[hidden], #briefing-card[hidden] { display: none; }
+.gd-count { margin: 6px 0; }
+.gd-btn { padding: 2px 9px; font-size: 12px; border-radius: 12px; }
+.gd-btn.ghost { color: var(--muted, #6b7280); border-color: var(--border, #d8dce3); }
+.gd-list { list-style: none; margin: 4px 0; padding: 0; max-height: 260px; overflow: auto; }
+.gd-list li { padding: 3px 0; border-bottom: 1px dotted var(--hover, #edf0f4); }
+.gd-dis { border: 0; background: none; padding: 0; color: #1f5fa8; text-align: left; text-decoration: underline; cursor: pointer; font: inherit; }
+.gd-badge { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; padding: 0 6px; border-radius: 9px; background: #f0f2f5; vertical-align: middle; }
+.gd-bar { display: inline-block; width: 4px; height: 9px; background: #cfd4dc; border-radius: 1px; }
+.gd-badge.gd-high .gd-bar.on { background: #1a7f3c; } .gd-badge.gd-medium .gd-bar.on { background: #d49a00; } .gd-badge.gd-low .gd-bar.on { background: #c0392b; }
+.gd-bw { margin-left: 3px; }
+#guide-panel, #briefing-card { grid-column: 1 / -1; }
+#briefing-card { margin: 0; padding: 12px 14px; background: #fff; border: 1px solid var(--border, #d8dce3); border-radius: 6px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; line-height: 1.4; }
+.gd-what { margin: 6px 0 10px; font-size: 14px; }
+.gd-cols { columns: 2 280px; column-gap: 22px; }
+.gd-cols > .gd-sec { break-inside: avoid; margin: 0 0 14px; }
+.gd-sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #6b7280); margin: 0 0 4px; }
+.gd-sub { font-size: 11px; color: var(--muted, #6b7280); margin: 6px 0 2px; }
+.gd-ul { margin: 0; padding-left: 16px; } .gd-near { list-style: none; padding-left: 0; } .gd-near li { margin-bottom: 4px; }
+.gd-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.gd-chip { padding: 1px 7px; border-radius: 10px; font-size: 12px; border: 1px solid #cfd4dc; background: #f7f8fa; }
+.gd-chip.gd-high { background: #e3f3e8; border-color: #9ccfae; } .gd-chip.gd-medium { background: #fdf3d8; border-color: #e3c872; } .gd-chip.gd-low { background: #fbe4e1; border-color: #e0a59d; }
+.gd-chip.plain { background: #eef3fb; border-color: #bcd0ee; }
+.gd-warn { font-size: 11px; color: #a15c00; border: 1px solid #e3c872; border-radius: 9px; padding: 0 5px; }
+.gd-conf { margin-top: 10px; padding: 6px 9px; border-left: 4px solid #d49a00; background: #fffaf0; border-radius: 3px; }
+.gd-conf.gd-high { border-color: #1a7f3c; background: #f1faf4; } .gd-conf.gd-low { border-color: #c0392b; background: #fdf3f1; }
+.gd-steps { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gd-step { padding: 3px 10px; border-radius: 14px; font-size: 12px; background: #f2f8f7; }
+.gd-foot { margin-top: 8px; }
+
+/* v4.2: Start-from-biology results as a floating card over the map */
+.gd-pop { position: absolute; top: 44px; left: 8px; z-index: 5; width: min(max(300px, 46%), 440px, calc(100% - 16px)); max-height: calc(100% - 60px); display: flex; flex-direction: column;
+  background: #fff; border: 1px solid #bbb; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.18); font-size: 13px; }
+.gd-pop[hidden] { display: none; }
+.gd-pop-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border-bottom: 1px solid #e3e3e3; cursor: move; user-select: none;
+  background: #f6f7f9; border-radius: 8px 8px 0 0; }
+.gd-pop-title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-pop-head button { border: 0; background: transparent; font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer; color: #555; border-radius: 4px; }
+.gd-pop-head button:hover { background: #e6e8eb; color: #000; }
+.gd-pop-body { overflow: auto; padding: 8px 12px 10px; }
+.gd-pop.collapsed .gd-pop-body { display: none; }
+.gd-pop.collapsed { width: auto; max-width: 46%; }
+.gd-pop.collapsed .gd-pop-title { flex: 0 1 auto; }
+.gd-pop.collapsed .gd-pop-head { border-bottom: 0; border-radius: 8px; padding: 4px 4px 4px 10px; gap: 2px; }
+.gd-pop .gd-list { max-height: none; }
+/* v4.11.4: the popup title already names the entry; the card keeps only the detail line (the x closes and clears) */
+.gd-pop .gd-res-top > b:first-child { display: none; }
+
+/* v4.15.3: k of n marker on every row of the set briefing */
+.gd-kn { display: inline-block; margin-left: .35em; padding: 0 .4em; font-size: .8em; color: #0f6b6e; background: #e8f4f4; border: 1px solid rgba(15, 107, 110, .35); border-radius: 8px; white-space: nowrap; cursor: help; }
+.gd-kn.low { color: #7a5a12; background: #fdf3dc; border-color: rgba(183, 121, 31, .45); }
+
+/* v4.15.3: entry points on the multi-selection card */
+.q-acts { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+.q-brief, .q-why { font-size: 11px; padding: 1px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); cursor: pointer; color: var(--accent); }
+.q-brief:hover, .q-why:hover, .q-brief:focus-visible, .q-why:focus-visible { color: var(--accent2); border-color: var(--accent2); }
+.q-target { margin-top: 6px; position: relative; }
+
+/* v4.15.6: the "Why" button on the multi-selection card (selection-only explanation) */
+.q-whyset { font-size: 11px; padding: 1px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); cursor: pointer; color: var(--accent); }
+.q-whyset:hover, .q-whyset:focus-visible { color: var(--accent2); border-color: var(--accent2); }
+/* v4.15.11: the overall-confidence badge of a briefing grows with the level: low smallest, high largest */
+.gd-badge.gd-size { font-size: 10px; gap: 1px; padding: 1px 6px; }
+.gd-badge.gd-size .gd-bar { width: .38em; height: .9em; }
+.gd-badge.gd-size.gd-medium { font-size: 13px; }
+.gd-badge.gd-size.gd-high { font-size: 17px; padding: 2px 9px; font-weight: 600; }
+.gd-conf-q { font-size: .8em; }
+/* v4.15.20: what a neighbour's similarity rests on */
+.gd-scope { font-size: 11.5px; margin: -2px 0 6px; line-height: 1.35; }
+.gd-tag { font-size: 10.5px; border-radius: 9px; padding: 0 6px; margin-left: 2px; border: 1px solid; white-space: nowrap; }
+.gd-tag-gene { color: #2f6b3a; border-color: #a9d3b0; background: #f1faf2; }
+.gd-tag-prof { color: #5b5b6b; border-color: #cfcfdc; background: #f6f6fa; }
+.gd-tag-grp { color: #7a4f00; border-color: #e8cf98; background: #fff8e8; }
+/* v4.15.21: ? popups next to neighbour badges and tags; open leftwards so they stay inside the panel */
+.gd-tagq { margin-left: .2em; position: relative; }
+.gd-tagq::after { left: auto !important; right: -.5em; transform: none !important; width: 18em; white-space: normal; text-align: left; font-weight: 400; }

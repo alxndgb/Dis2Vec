@@ -1,0 +1,253 @@
+/* DisAtlas disease map (#map-panel) */
+.map-panel { display: flex; flex-direction: column; min-height: 420px; border: 1px solid #ddd; border-radius: 6px;
+  background: #fff; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.map-toolbar { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-bottom: 1px solid #eee;
+  flex-wrap: wrap; }
+.map-title { font-weight: 600; }
+.map-toolbar select, .map-toolbar button { font: inherit; padding: 2px 6px; }
+.map-status { margin-left: auto; color: #666; font-size: 12px; }
+.map-toolbar .map-clear-ann { font-size: 12px; padding: 1px 8px; border: 1px solid #c9c9c9; border-radius: 4px; background: #fff; color: #333; cursor: pointer; white-space: nowrap; }
+.map-toolbar .map-clear-ann:hover:not(:disabled) { background: #f1f4f9; border-color: var(--accent, #1f5fa8); }
+.map-toolbar .map-clear-ann:disabled { color: #999; cursor: default; background: #fafafa; }
+.map-canvas-wrap { position: relative; flex: 1 1 auto; min-height: 520px; height: 78vh; overflow: hidden; }
+.map-canvas { display: block; cursor: grab; touch-action: none; }
+.map-canvas:active { cursor: grabbing; }
+.map-tooltip { position: absolute; pointer-events: none; max-width: 220px; padding: 4px 7px; border-radius: 4px;
+  background: rgba(30, 30, 30, 0.9); color: #fff; font-size: 12px; z-index: 2; }
+.map-tooltip[hidden] { display: none; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 10px; border-top: 1px solid #eee;
+  font-size: 12px; color: #333; }
+.map-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.map-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.map-swatch.big { width: 13px; height: 13px; border: 2px solid #fff; box-shadow: 0 0 0 1px #999; }
+.map-swatch.ring { background: transparent; border: 2px solid; width: 8px; height: 8px; }
+
+/* ---- Plotly-style modebar ---- */
+.map-modebar { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--border, #ddd);
+  border-radius: 5px; background: var(--panel, #fff); }
+.mb-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0;
+  border: 0; border-radius: 4px; background: transparent; color: var(--muted, #777); cursor: pointer; }
+.mb-btn:hover { background: rgba(0,0,0,.06); color: var(--text, #222); }
+.mb-btn.active { background: rgba(0,0,0,.09); color: var(--accent, #1f5fa8); }
+.map-zoombox { position: absolute; border: 1px solid var(--accent, #1f5fa8); background: rgba(31,95,168,.10); pointer-events: none; }
+.map-zoombox[hidden] { display: none; }
+.map-sym { display: inline-block; width: 12px; text-align: center; font-size: 13px; line-height: 1; }
+.map-back { position: absolute; top: 8px; left: 8px; z-index: 3; padding: 4px 10px; font: inherit; font-size: 12px; line-height: 1.3;
+  color: var(--accent, #1f5fa8); background: rgba(255,255,255,.92); border: 1px solid var(--accent, #1f5fa8); border-radius: 14px; cursor: pointer; }
+.map-back:hover { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.map-back[hidden] { display: none; }
+
+/* ---- guide layer: overview inset and name toggle ---- */
+.map-mini { position: absolute; right: 8px; bottom: 8px; z-index: 3; width: 150px; height: 100px; border: 1px solid #999; border-radius: 4px;
+  background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; }
+.map-mini[hidden] { display: none; }
+.map-lbl-toggle { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: #444; }
+
+/* ---- rich hover card, clickable legend, hover label (v4.1) ---- */
+.map-tooltip { width: 300px; max-width: 300px; padding: 7px 9px; line-height: 1.35; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.map-tooltip .tt-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 2px; }
+.map-tooltip .tt-name { font-size: 13px; }
+.map-tooltip .tt-tag { flex: none; color: #cbd5e1; font-size: 11px; }
+.map-tooltip .tt-k { color: #cbd5e1; }
+.map-tooltip .tt-muted { color: #aab4c0; font-size: 11px; }
+.map-tooltip .tt-flag { color: #fbbf24; }
+.map-tooltip .tt-ctx { color: #bfdbfe; }
+.map-tooltip .tt-dyn { margin-top: 4px; padding: 3px 0 2px 6px; border-left: 2px solid #f59e0b; }
+.map-tooltip .tt-dyn-h { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #fcd34d; }
+.map-tooltip .tt-prev { margin-top: 3px; }
+.map-tooltip .tt-foot { margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.2); color: #aab4c0; font-size: 11px; }
+.map-legend-toggle { cursor: pointer; user-select: none; border-radius: 3px; padding: 0 3px; }
+.map-legend-toggle:hover { background: rgba(0,0,0,.06); }
+.map-legend-toggle.off { opacity: .4; text-decoration: line-through; }
+.map-legend-hint { color: #777; font-style: italic; }
+.map-hover-label { padding: 4px 10px 6px; font-size: 12px; color: #444; border-top: 1px dashed #eee; }
+.map-hover-note { color: #b45309; }
+
+.map-legend { max-height: 9.5em; overflow-y: auto; }
+.map-legend-action { cursor: pointer; user-select: none; color: #1f5fa8; text-decoration: underline; padding: 0 3px; }
+.map-legend-action:hover { background: rgba(0,0,0,.06); }
+.map-swatch.size { border-radius: 50%; opacity: .75; flex: none; }
+.map-legend-break { flex-basis: 100%; height: 0; }
+
+/* v4.2: the legend wraps fully below the map (no inner scroll that flex could shrink to one row) */
+#map-panel { height: auto !important; min-height: 640px; }
+.map-legend { height: 180px; max-height: 180px !important; overflow-y: auto !important; overflow-x: hidden; flex: 0 0 180px;
+  align-content: flex-start; border-top: 1px solid #eee; scrollbar-gutter: stable; }
+/* hover line sits directly under the map, above the scrolling legend, and never scrolls away */
+.map-hover-label { flex: 0 0 auto; position: sticky; top: 0; z-index: 2; background: #fafbfc; border-top: 1px solid #e3e3e3;
+  padding: 4px 10px; font-size: 12px; }
+.map-sizekey { position: absolute; top: 8px; right: 8px; z-index: 3; background: rgba(255,255,255,.93); border: 1px solid #ccc; border-radius: 6px;
+  padding: 6px 9px; font-size: 12px; line-height: 1.25; box-shadow: 0 1px 4px rgba(0,0,0,.12); pointer-events: none; max-width: 260px; }
+.map-sizekey[hidden] { display: none; }
+.map-sizekey-title { font-weight: 600; margin-bottom: 4px; } .map-sizekey-title span { font-weight: 400; color: #666; }
+.map-sizekey-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin: 2px 0; }
+.map-sizekey-dot { display: inline-flex; justify-content: center; align-items: center; }
+.map-sizekey-dot i { display: block; border-radius: 50%; background: rgba(90,90,90,.55); border: 1px solid #fff; box-shadow: 0 0 0 1px #888; }
+.map-sizekey-n { color: #666; font-variant-numeric: tabular-nums; }
+.map-sizekey-hint { color: #888; font-size: 11px; margin-top: 3px; }
+
+/* marked-point icons in hover card and legend */
+.map-tooltip { border-left: 5px solid transparent; }
+.map-tooltip .tt-name { display: inline-flex; align-items: center; gap: 5px; }
+.map-tooltip .tt-ico { flex: none; vertical-align: -2px; }
+.map-tooltip .tt-marks { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 2px 0 4px; }
+.map-tooltip .tt-mark { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,.12);
+  border-radius: 10px; padding: 1px 7px 1px 3px; }
+.map-swatch-svg { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
+
+/* v4.3.3: "Hover shows" line removed (the hover card already says what it shows); the Selected bar takes its place */
+.map-hover-label { display: none !important; }
+#header-selected.in-map { flex: 0 0 auto; margin: 0; border-radius: 0; border-left-width: 4px; border-right: none; border-bottom: none;
+  padding: 4px 10px; max-height: 92px; overflow-y: auto; }
+#header-selected.in-map.empty { padding: 4px 10px; font-style: italic; border-top: 1px solid #e3e3e3; }
+
+/* ---- v4.3.6: the whole map panel (map + Selected bar + legend) fits in the first screen ---- */
+#map-panel { min-height: 0 !important; height: auto !important; }
+.map-panel { min-height: 0 !important; }
+.map-canvas-wrap { height: calc(100vh - 300px) !important; min-height: 320px !important; }
+.map-legend { height: auto !important; max-height: 104px !important; flex: 0 0 auto !important; padding: 4px 8px !important; gap: 4px 10px !important; }
+#header-selected.in-map { padding: 3px 8px !important; max-height: 72px; }
+#header-selected.in-map.empty { padding: 2px 8px !important; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- v4.4: context strip under the map: Clusters | Drug | Biology ------------------------------------- */
+.ctx-tabs { display: flex; gap: 2px; padding: 2px 8px 0; border-top: 1px solid #eee; font-size: 11.5px; }
+.ctx-tabs[hidden] { display: none; }
+.ctx-tab[hidden] { display: none; }   /* v4.10.6: a tab with no active layer is really hidden (it used to show through) */
+.ctx-tab { display: inline-flex; align-items: center; gap: 4px; max-width: 34%; padding: 2px 9px; border: 1px solid transparent; border-bottom: 0;
+  border-radius: 5px 5px 0 0; background: transparent; color: #666; font: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-tab .ctx-lbl { overflow: hidden; text-overflow: ellipsis; }
+.ctx-tab.on { background: #f6f8fa; border-color: #e2e6ea; color: #111; font-weight: 600; }
+.ctx-tab .qico-inline { width: 12px; height: 12px; flex: 0 0 12px; }
+.ctx-tab[data-v="disease"] .qico-inline { background: #be123c; } .ctx-tab[data-v="drug"] .qico-inline { background: #0f766e; } .ctx-tab[data-v="bio"] .qico-inline { background: #7c3aed; }
+.ctx-strip { position: relative; }
+.ctx-dock[hidden] { display: none !important; }
+.ctx-dock { background: #f6f8fa; border-top: 1px solid #e2e6ea; }
+/* docked card: same element as the old floating card, laid flat (no drag, no shadow) */
+.gd-pop.docked { position: static !important; left: auto !important; top: auto !important; width: auto !important; max-width: none !important;
+  box-shadow: none !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; resize: none !important; }
+.gd-pop.docked .gd-pop-head { cursor: default !important; padding: 2px 8px !important; min-height: 0; background: transparent !important; border: 0 !important; }
+.gd-pop.docked .gd-pop-min { display: none !important; }
+.gd-pop.docked .gd-pop-body { max-height: 92px !important; overflow-y: auto; padding: 0 8px 4px !important; }
+.gd-pop.docked.collapsed .gd-pop-body { display: block !important; }
+/* drug: one chip row + two/three-column scrolling list */
+.drug-pop.docked .card { padding: 0 !important; border: 0 !important; background: transparent !important; }
+.drug-pop.docked .drug-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 3px; position: sticky; top: 0; background: #f6f8fa; z-index: 1; padding: 1px 0; }
+.drug-pop.docked .drug-chip { padding: 0 7px !important; font-size: 11.5px !important; line-height: 18px; border-radius: 9px; }
+.drug-pop.docked .drug-id, .drug-pop.docked .drug-n { font-size: 11px; }
+.drug-pop.docked .drug-zoom { margin-left: auto; padding: 0 8px; font-size: 11.5px; line-height: 18px; }
+.drug-pop.docked .drug-clear { padding: 0 8px; font-size: 11.5px; line-height: 18px; }
+.drug-pop.docked .drug-list { max-height: none !important; columns: 3 220px; column-gap: 14px; margin: 0; padding: 0; font-size: 11.5px; }
+.drug-pop.docked .drug-list li { break-inside: avoid; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 17px; }
+.drug-pop.docked .drug-list a { text-decoration: none; color: #1f2937; } .drug-pop.docked .drug-list a:hover { text-decoration: underline; color: #0f766e; }
+/* biology: list rows flow in columns too */
+.ctx-dock-bio .gd-pop.docked .gd-pop-body ul, .ctx-dock-bio .gd-pop.docked .gd-pop-body ol { columns: 3 220px; column-gap: 14px; margin: 2px 0; padding-left: 0; list-style: none; font-size: 11.5px; }
+.ctx-dock-bio .gd-pop.docked .gd-pop-body li { break-inside: avoid; line-height: 17px; }
+/* hover card drug block */
+.tt-drug { margin: 4px 0 2px; padding: 3px 6px; border-left: 3px solid #0f766e; background: #f6f8fa; border-radius: 3px; }
+.tt-drug-h { font-weight: 600; } .tt-drug-s { color: #555; font-size: 11.5px; }
+/* ---- v4.4: one-line map toolbar ---- */
+.map-toolbar { flex-wrap: nowrap !important; gap: 8px !important; padding: 2px 8px !important; font-size: 12px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.map-toolbar .map-title { display: none; }
+.map-toolbar label { display: inline-flex; align-items: center; gap: 3px; }
+.map-toolbar select { padding: 0 2px !important; height: 22px; font-size: 12px; max-width: 150px; }
+.map-toolbar .mb-btn { padding: 2px 4px !important; }
+.map-status { font-size: 11px !important; overflow: hidden; text-overflow: ellipsis; min-width: 120px; }
+.map-canvas-wrap { height: calc(100vh - 250px) !important; }
+
+/* ---- v4.4.1: Selected panel = left sidebar over the (empty) left side of the map ------------------------ */
+#header-selected.selected-bar.side { position: absolute !important; left: 8px; top: 40px; z-index: 4; width: 236px; max-width: 34%;
+  max-height: calc(100% - 56px) !important; margin: 0 !important; padding: 6px 8px !important; box-sizing: border-box;
+  display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; flex-wrap: nowrap;
+  background: rgba(255,255,255,.93); border: 1px solid #f1c4c4 !important; border-left: 4px solid var(--accent2, #c62828) !important;
+  border-radius: 8px !important; box-shadow: 0 2px 10px rgba(0,0,0,.10); overflow: hidden;
+  animation: selIn .18s ease-out; transition: width .18s ease, opacity .18s ease; }
+@keyframes selIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+#header-selected.side .sel-head { display: flex; align-items: center; gap: 6px; order: 0; }
+#header-selected.side .sel-lab { font-weight: 600; color: var(--accent2, #c62828); font-size: 12px; flex: 1 1 auto; }
+#header-selected.side .sel-fold { border: 0; background: transparent; cursor: pointer; color: #888; font-size: 12px; padding: 0 4px; line-height: 16px; border-radius: 4px; }
+#header-selected.side .sel-fold:hover { background: #fde8e8; color: var(--accent2, #c62828); }
+#header-selected.side .sel-actions { order: 1; margin: 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#header-selected.side .sel-actions .sel-clear { margin-left: auto !important; }
+#header-selected.side .sel-tags { order: 2; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 3px; padding-right: 2px; }
+#header-selected.side .sel-tag { max-width: none; justify-content: space-between; }
+#header-selected.side .sel-more { align-self: flex-start; }
+#header-selected.side.collapsed { width: auto; }
+#header-selected.side.collapsed .sel-actions, #header-selected.side.collapsed .sel-tags { display: none !important; }
+#header-selected.side.empty { width: auto; max-width: 220px; padding: 3px 10px !important; font-size: 11px; font-style: italic; color: #888;
+  border-left-width: 3px !important; border-color: #e3e3e3 !important; box-shadow: none; opacity: .85; }
+#header-selected.side.empty:hover { opacity: 1; }
+.map-back:not([hidden]) ~ #header-selected.side { top: 40px; }
+/* docked drug / biology panel a bit taller */
+.gd-pop.docked .gd-pop-body { max-height: 150px !important; }
+.map-canvas-wrap { height: calc(100vh - 300px) !important; }
+
+/* v4.4.2: full-width clickable header on the Selected sidebar */
+#header-selected.side .sel-head { cursor: pointer; user-select: none; margin: -6px -8px 0; padding: 6px 10px; border-radius: 6px 6px 0 0; transition: background .12s; }
+#header-selected.side .sel-head:hover, #header-selected.side .sel-head:focus-visible { background: #fdecec; outline: none; }
+#header-selected.side .sel-chev { color: var(--accent2, #c62828); font-size: 11px; opacity: .7; }
+#header-selected.side.collapsed .sel-head { margin: -6px -8px; border-radius: 6px; }
+#header-selected.side.collapsed { min-width: 150px; }
+
+/* v4.4.3: hover card always above the minimap, Selected sidebar and other overlays */
+.map-tooltip { z-index: 20 !important; }
+
+/* v4.4.4: compact size key */
+.map-sizekey { padding: 4px 7px !important; font-size: 11px !important; line-height: 1.25; max-width: 132px; }
+.map-sizekey-title { font-size: 11px; margin-bottom: 2px; white-space: normal; }
+.map-sizekey-row { gap: 5px !important; margin: 0 !important; }
+.map-sizekey-n { font-size: 10px; color: #888; }
+
+/* v4.4.6: map tools docked at the top-centre of the embedding */
+.map-canvas-wrap > .map-modebar.docked { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 6;
+  background: rgba(255,255,255,.94); border: 1px solid #d5d9de; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 3px; }
+.map-canvas-wrap > .map-modebar.docked .mb-btn { width: 28px; height: 26px; }
+
+/* v4.5.3: highlight notice docked bottom-left inside the embedding, about half the map wide, clear of the minimap */
+.map-canvas-wrap > .highlight-bar.in-map { position: absolute; left: 8px; bottom: 8px; z-index: 5; box-sizing: border-box;
+  width: 50%; max-width: calc(100% - 180px); min-width: 0; padding: 5px 8px 5px 12px; gap: 10px; border: 1px solid #e7bfdc;
+  border-left: 4px solid var(--accent2, #9c2a7a); border-radius: 8px; background: rgba(246,233,243,.95);
+  box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 12px; }
+.map-canvas-wrap > .highlight-bar.in-map[hidden] { display: none; }
+.map-canvas-wrap > .highlight-bar.in-map #highlight-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.map-canvas-wrap > .highlight-bar.in-map #highlight-clear { flex: none; }
+.map-canvas-wrap.has-hl > #header-selected.selected-bar.side { max-height: calc(100% - 92px) !important; }
+
+/* ---- v4.9.0: wheel scrolls the page; v4.9.1: bottom-RIGHT column = zoom panel above the "Hold Ctrl to zoom" note ---- */
+.map-corner-br { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end;
+  gap: 4px; max-width: calc(50% - 16px); pointer-events: none; }
+.map-corner-br > * { pointer-events: auto; }
+.map-zoom-panel { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.map-zoom-panel[hidden] { display: none !important; }
+.map-zoom-panel > .map-mini { position: static; right: auto; bottom: auto; flex: none; }
+.map-zoom-panel > .map-back { position: static; top: auto; left: auto; }
+.map-zoom-note { pointer-events: none !important; padding: 1px 7px; border-radius: 9px; font-size: 11px; line-height: 16px; white-space: nowrap;
+  color: #6b7280; background: rgba(255,255,255,.55); opacity: .55; user-select: none; transition: opacity .25s, color .25s, background .25s; }
+.map-zoom-note.hot { opacity: 1; color: #1f2937; background: rgba(255,255,255,.95); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+/* the highlight notice stays bottom-left (as in v4.5.3), clear of the bottom-right column */
+.map-canvas-wrap > .highlight-bar.in-map { left: 8px; right: auto; width: 50%; max-width: calc(100% - 190px); }
+/* inner scroll boxes hand the wheel to the page at their ends */
+.map-legend, #header-selected.side .sel-tags, .gd-pop.docked .gd-pop-body { overscroll-behavior: auto; }
+.map-toolbar .map-clear-ann { margin-right: 4px; }
+.map-toolbar .map-clear-ann:disabled { color: #333; cursor: pointer; background: #fff; }
+
+/* v4.10.7: the legend is a short strip (3 rows, about 40% lower than before) that scrolls sideways: items fill each column
+   top to bottom and further columns extend to the right. */
+.map-legend { display: flex !important; flex-direction: column; flex-wrap: wrap; align-content: flex-start; align-items: flex-start;
+  height: 65px !important; max-height: 65px !important; box-sizing: border-box; padding: 2px 8px !important; gap: 2px 16px !important;
+  overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin; scrollbar-gutter: auto; overscroll-behavior: auto; }
+.map-legend > * { height: 15px; line-height: 15px; white-space: nowrap; flex: 0 0 auto; }
+.map-legend-break { height: 0 !important; }
+
+/* v4.10.11: while the Drug or Biology tab is open the cluster legend is hidden (it is placed after the strip rule so it wins) */
+.map-legend.ctx-off { display: none !important; }
+
+/* v4.10.13: the drug block in the dark hover card has a light background, so it sets its own dark text (the name used to inherit white) */
+.map-tooltip .tt-drug { background: #f8fafc; color: #111827; }
+.map-tooltip .tt-drug-h { color: #111827; font-weight: 700; font-size: 13px; }
+.map-tooltip .tt-drug-s { color: #1f2937; }
+.map-tooltip .tt-drug-s.sh-hub { opacity: 1; color: #475569; font-style: italic; }
+.map-tooltip .tt-drug-s.sh-holdout { color: #5b21b6; background: #ede9fe; }
+
+/* v4.14.4: a shorter map (60 px) leaves more room for the controls under it */
+.map-canvas-wrap { height: calc(100vh - 360px) !important; }

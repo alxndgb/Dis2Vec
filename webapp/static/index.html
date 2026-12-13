@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="root.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DisAtlas</title>
+<link rel="stylesheet" href="style.css?v=v4144">
+<link rel="stylesheet" href="map.css?v=v4144">
+<link rel="stylesheet" href="guide.css?v=v41522">
+<link rel="stylesheet" href="class_paint.css?v=v41513">
+<link rel="stylesheet" href="pair_view.css?v=v41519">
+<link rel="stylesheet" href="chat.css?v=v4140">
+</head>
+<body>
+<header title="DisAtlas — hover for version and release details">
+  <h1><i class="hico ico-atlas" aria-hidden="true"></i>DisAtlas</h1>
+  <span id="app-version" class="app-version" title="Web app version">webapp …</span>
+  <span class="meta">disease-similarity atlas (final DisAtlas model, cosine)</span>
+  <label class="release-pick"><i class="hico ico-layers" aria-hidden="true"></i>Release
+    <select id="release-select" disabled><option>loading…</option></select>
+  </label>
+  <span id="release-status" class="meta"></span>
+  <a id="settings-link" class="app-version standalone-link" href="#" role="button" title="Show the current settings (read-only)">settings</a>
+</header>
+
+<div id="highlight-bar" class="highlight-bar" hidden>
+  <span id="highlight-text"></span>
+  <button id="highlight-clear" type="button">clear highlight</button>
+</div>
+
+<div class="layout">
+<main>
+  <section class="panel qbar" id="panel-search" aria-label="Search diseases and biology">
+    <div class="qfield"><i class="qico ico-disease" aria-hidden="true"></i><div class="search" id="search-query"></div></div>
+    <div class="qfield qfield-bio" id="guide-panel"><i class="qico ico-gene" aria-hidden="true"></i><div id="guide-entry"></div></div>
+    <div class="qfield qfield-drug" hidden title="the release data have no drug tables"><i class="qico ico-drug" aria-hidden="true"></i><div class="search" id="search-drug"></div>
+      <div id="drug-card" class="card muted">No drug selected.</div></div>
+    <div id="query-card" class="card muted" hidden>No query disease selected.</div>
+  </section>
+
+  <section class="panel" id="map-panel" aria-label="Disease map"></section>
+
+  <div id="header-selected" class="selected-bar empty" role="status" aria-live="polite"></div>
+
+  <section id="briefing-card" aria-label="Disease briefing" hidden></section>
+
+  <section class="panel" id="panel-neigh">
+    <h2><i class="hico ico-net" aria-hidden="true"></i>Top-K neighbours</h2>
+    <div class="controls">
+      <label>k <select id="nb-k"><option>25</option><option selected>50</option><option>100</option><option>150</option><option>200</option><option>250</option><option>300</option><option>350</option><option>400</option><option>450</option><option>500</option></select></label>
+      <label>rank by <select id="nb-by"><option value="probability">score (cosine)</option></select></label>
+      <label>class <select id="nb-class"><option value="">all</option><option value="rare">rare</option><option value="common">common</option></select></label>
+      <label class="nb-prio" title="Infectious diseases share immune and complement links with many conditions, so they are listed after disease-specific neighbours. Scores are unchanged."><input type="checkbox" id="nb-prio" checked> disease-specific first</label>
+      <button id="nb-csv" disabled>Download CSV</button>
+      <span id="nb-meta" class="meta"></span>
+    </div>
+    <div id="nb-error" class="error" hidden></div>
+    <div class="table-wrap">
+      <table id="nb-table">
+        <thead><tr><th title="position in this list (display order)">pos.</th><th title="rank by score (unchanged by the display order)">rank</th><th>disease_id</th><th>label</th><th>class</th><th>cancer</th><th>score ± sd</th><th>cosine</th></tr></thead>
+        <tbody><tr><td colspan="8" class="muted">Select a query disease.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="meta">Click a row to use it as disease B and see the neighbours the two share. <b>rank</b> is the score rank; <b>pos.</b> is the position in this list.</p>
+    <div id="tr-box" class="tr-box" hidden>
+      <div class="tr-head"><b>Shared neighbours</b> <span id="tr-title" class="meta"></span>
+        <label class="nb-prio" title="Turn off to show every shared neighbour, in score order"><input type="checkbox" id="tr-rules" checked> apply display rules</label>
+        <button type="button" class="tr-help-b" aria-expanded="false" aria-controls="tr-help">ⓘ about these rules</button></div>
+      <div id="tr-help" class="tr-help meta" hidden></div>
+      <div id="tr-body"></div>
+      <div id="tw-box" class="tw-box">
+        <div class="tr-head"><b>Shared evidence</b> <span class="meta">what carries the walk between A and B</span>
+          <label class="nb-prio" title="How the shared evidence is ordered. Shares are unchanged either way.">order <select id="tw-rank"><option value="specificity">most specific first</option><option value="contribution">largest share first</option></select></label></div>
+        <div id="tw-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-info">
+    <details id="info-details">
+      <summary><h2 class="inline"><i class="hico ico-info" aria-hidden="true"></i>Release info</h2></summary>
+      <div id="info-error" class="error" hidden></div>
+      <div id="info-body" class="muted">Not loaded.</div>
+    </details>
+  </section>
+</main>
+
+<div id="chat-splitter" class="splitter" role="separator" aria-orientation="vertical" aria-controls="chat-panel" aria-label="Resize assistant panel" title="Drag to resize · double-click to reset" tabindex="0"></div>
+<aside class="panel" id="chat-panel" aria-label="Assistant"></aside>
+</div>
+
+<footer>Active release: <span id="footer-release">—</span></footer>
+<script src="nb_order.js?v=v460"></script>
+  <script src="shading.js?v=v4100"></script>
+  <script src="app.js?v=v4159c"></script>
+<script src="map.js?v=v41523" defer></script>
+<script src="modes.js?v=v41011" defer></script>
+<script src="drugs.js?v=v4141" defer></script>
+<script src="guide.js?v=v41522" defer></script>
+<script src="layout.js?v=v41016" defer></script>
+<script src="tablefit.js?v=v41102" defer></script>
+<script src="rail.js?v=v41105" defer></script>
+<script src="vendor/mini-md.js?v=v452" defer></script>
+<script src="agent_bridge.js?v=v4157" defer></script>
+<script src="radar.js?v=v41519" defer></script>
+<script src="pair_view.js?v=v41519" defer></script>
+<script src="hover_link.js?v=v4141" defer></script>
+<script src="class_paint.js?v=v41513" defer></script>
+  <script src="chat.js?v=v4143" defer></script>
+<script src="settings.js?v=v4104" defer></script>
+<script src="version.js"></script>
+</body>
+</html>

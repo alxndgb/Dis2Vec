@@ -1,0 +1,161 @@
+/* v4.12.0 entry buttons; v4.13.0 pair explorer (ranked lists per evidence category) */
+.pv-btn { display: inline-flex; align-items: center; gap: .3em; margin-left: .5em; padding: 0 .5em; font-size: .78em; line-height: 1.6; color: #0f6b6e; background: #e8f4f4;
+  border: 1px solid rgba(15, 107, 110, .45); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.pv-btn:hover, .pv-btn:focus-visible { background: #cfe9e9; }
+.pv-ico { display: inline-block; width: .9em; height: .9em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 12V8h2v4zm4 0V4h2v8zm4 0V6h2v6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 12V8h2v4zm4 0V4h2v8zm4 0V6h2v6z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pv-back { position: fixed; inset: 0; z-index: 2000; background: rgba(20, 30, 40, .45); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 2vw; overflow: auto; }
+.pv-back[hidden] { display: none; }
+.pv-card { background: #fff; width: min(1080px, 100%); border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); padding: 14px 18px 18px; }
+.pv-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pv-head h2 { margin: 0; font-size: 1.1em; flex: 1 1 280px; }
+.pv-act { display: flex; gap: 8px; align-items: center; }
+.pv-x { border: 0; background: transparent; font-size: 1.6em; line-height: 1; cursor: pointer; color: #555; }
+.pv-sec { margin: 14px 0; } .pv-sec h3 { margin: 0 0 2px; font-size: .98em; }
+.pv-sum { margin: 4px 0 8px; font-size: .92em; }
+.pv-n { display: inline-block; min-width: 1.3em; font-style: normal; font-weight: 700; color: #555; }
+.pv-sh { color: #555; font-size: .9em; white-space: nowrap; margin-left: auto; }
+.pv-stack { display: flex; height: 22px; border-radius: 5px; overflow: hidden; border: 1px solid #ccc; margin-top: 6px; }
+.pv-seg { min-width: 2px; }
+.pv-bgseg { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.65) 0 3px, rgba(255,255,255,0) 3px 6px); opacity: .75; }
+.pv-leg { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: .85em; }
+.pv-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.pv-bgli, .pv-bgli .pv-lg { color: #777; } .pv-bgtag { font-size: .8em; color: #888; border: 1px solid #ccc; border-radius: 999px; padding: 0 5px; }
+.pv-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; border-bottom: 1px solid #d5dbe1; }
+.pv-tab { font: inherit; font-size: .86em; padding: 4px 10px; background: #f6f8fa; border: 1px solid #d5dbe1; border-bottom: 0; border-radius: 6px 6px 0 0; cursor: pointer; color: #333; }
+.pv-tab.on { background: #fff; font-weight: 600; box-shadow: 0 2px 0 #fff; border-color: #8aa6c2; position: relative; top: 1px; }
+.pv-tabbg { color: #777; background: #fafafa; font-style: italic; } .pv-tabbg.on { color: #444; }
+.pv-tabsep { align-self: center; margin-left: 10px; font-size: .75em; color: #888; text-transform: none; letter-spacing: 0; }
+.pv-cnt { display: inline-block; min-width: 1.6em; text-align: center; font-size: .8em; color: #555; background: #e8edf2; border-radius: 999px; padding: 0 5px; }
+.pv-ctls { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 8px 0 4px; font-size: .85em; }
+.pv-ctl input[type=search], .pv-ctl select { font: inherit; padding: 2px 6px; margin-left: 4px; }
+.pv-dl { margin-left: auto; display: inline-flex; gap: 6px; }
+.pv-scroll { max-height: min(52vh, 560px); overflow: auto; border: 1px solid #d5dbe1; border-radius: 6px; }
+.pv-tb { width: 100%; border-collapse: collapse; font-size: .85em; }
+.pv-tb thead th { position: sticky; top: 0; z-index: 1; background: #eef2f6; text-align: left; font-weight: 600; padding: 5px 8px; border-bottom: 1px solid #d5dbe1; white-space: nowrap; }
+.pv-tb td { padding: 4px 8px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+.pv-tr:hover td { background: #f7fafc; }
+.pv-rk { color: #666; width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.pv-nm { overflow-wrap: anywhere; } .pv-nmt { font-weight: 500; }
+.pv-sub { color: #6a6a6a; font-size: .88em; margin-top: 1px; }
+.pv-shc { white-space: nowrap; min-width: 11em; } .pv-bt { display: inline-block; vertical-align: middle; width: 6em; height: 10px; background: #f1f1f1; border-radius: 3px; overflow: hidden; }
+.pv-bf { display: block; height: 100%; background: #2b6cb0; } .pv-pc { display: inline-block; width: 4.2em; text-align: right; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.pv-num { text-align: right; color: #444; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pv-ac { text-align: right; white-space: nowrap; }
+.pv-act2 { font: inherit; font-size: .9em; color: #0f6b6e; background: none; border: 0; cursor: pointer; padding: 0 2px; } .pv-act2:hover { text-decoration: underline; }
+.pv-bgtbl .pv-bf { background: #b8b8b8; } .pv-bgtbl { color: #666; } .pv-bgtbl .pv-nmt { font-weight: 400; }
+.pv-bgnote { font-size: .85em; color: #666; background: #f6f6f6; border-left: 3px solid #bbb; padding: 4px 8px; margin: 6px 0; }
+.pv-count { margin: 4px 0 0; }
+.pv-crit { margin-top: 10px; font-size: .85em; } .pv-crit summary { cursor: pointer; }
+.pv-pill { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2001; padding: 7px 16px; font: inherit; font-size: .88em; color: #fff; background: #0f6b6e; border: 0; border-radius: 999px; box-shadow: 0 3px 14px rgba(0,0,0,.35); cursor: pointer; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-pill[hidden] { display: none; }
+body.pv-open { overflow: hidden; }
+@media (max-width: 760px) {
+  .pv-tb thead th:nth-child(4), .pv-tb td:nth-child(4) { display: none; }
+  .pv-dl { margin-left: 0; }
+}
+
+/* v4.13.1: two boxes (source, target) with the top specific links between them, colour-coded by evidence type */
+.pv-dia { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 4fr) minmax(80px, 1fr); gap: 0 6px; align-items: stretch; margin-top: 8px; }
+.pv-end { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 6px; border-radius: 8px; font-weight: 600; font-size: .9em; background: #eef2f6; border: 1px solid #c8d2dc; overflow-wrap: break-word; min-width: 7em; }
+.pv-mid { display: flex; flex-direction: column; gap: 6px; min-width: 0; justify-content: center; }
+.pv-row { display: grid; grid-template-columns: minmax(10px, 1fr) auto minmax(10px, 1fr); align-items: center; min-width: 0; }
+.pv-ln { display: block; min-width: 10px; border-radius: 2px; }
+.pv-chip { display: inline-block; max-width: min(100%, 36em); margin: 2px 4px 2px 0; padding: 2px 9px; border: 2px solid #999; border-radius: 999px; background: #fff; font-size: .85em; overflow-wrap: anywhere; cursor: default; }
+.pv-link { text-align: center; } .pv-ty { display: block; font-size: .78em; color: #666; line-height: 1.1; }
+.pv-line { margin-top: 8px; font-size: .88em; display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; } .pv-line > b { margin-right: 6px; font-weight: 600; }
+@media (max-width: 640px) {
+  .pv-dia { grid-template-columns: 1fr; gap: 6px; } .pv-row { grid-template-columns: 1fr; } .pv-ln { display: none; } .pv-chip { max-width: 100%; border-radius: 8px; }
+}
+.pv-sh { margin-left: .4em; }
+/* v4.13.1: fixed column widths; the name column takes the rest and wraps over several lines */
+.pv-tb { table-layout: fixed; min-width: 620px; }
+.pv-tb th:nth-child(1), .pv-tb td:nth-child(1) { width: 3em; }
+.pv-tb th:nth-child(3), .pv-tb td:nth-child(3) { width: 11.5em; }
+.pv-tb th:nth-child(4), .pv-tb td:nth-child(4) { width: 5.5em; }
+.pv-tb th:nth-child(5), .pv-tb td:nth-child(5) { width: 6.5em; }
+.pv-tb th:nth-child(6), .pv-tb td:nth-child(6) { width: 6.5em; }
+.pv-tb thead th { white-space: normal; }
+.pv-nm { min-width: 0; width: auto; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+.pv-sub { white-space: normal; max-width: 60em; line-height: 1.3; }
+.pv-scroll { overflow-x: auto; }
+
+/* v4.13.5: hover question marks and the hub note */
+.pv-q { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; margin-left: .35em; border: 1px solid #9aa5b1; border-radius: 50%; text-align: center; font-size: .75em; font-weight: 600; color: #52606d; background: #fff; cursor: help; position: relative; text-transform: none; letter-spacing: 0; vertical-align: middle; }
+.pv-q:hover, .pv-q:focus { color: #fff; background: #0f6b6e; border-color: #0f6b6e; outline: none; }
+.pv-q::after { content: attr(data-tip); display: none; position: absolute; z-index: 2100; left: 50%; top: 135%; transform: translateX(-30%); width: 22em; max-width: 70vw; padding: 7px 9px; border-radius: 6px; background: #1f2933; color: #fff; font-size: 1.15em; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; box-shadow: 0 2px 8px rgba(0,0,0,.25); pointer-events: none; }
+.pv-q:hover::after, .pv-q:focus::after { display: block; }
+.pv-hubnote { grid-column: 1 / -1; margin: 8px 0 0; padding: 6px 9px; font-size: .82em; color: #52606d; background: #f5f7fa; border-left: 3px solid #9aa5b1; border-radius: 3px; }
+.pv-tab:nth-last-child(-n+2) .pv-q::after, .pv-tabsep .pv-q::after { left: auto; right: -2em; transform: none; }
+.pv-leg li:nth-child(even) .pv-q::after { left: auto; right: 0; transform: none; }
+
+/* v4.14.0 similarity score and rank line */
+.pv-sim { margin: 0 0 .7em; padding: .35em .6em; background: #f1f7f7; border: 1px solid rgba(15, 107, 110, .3); border-radius: 6px; font-size: .92em; }
+.pv-sim .pv-sim-k { color: #0f6b6e; font-weight: 600; margin-right: .3em; }
+.pv-sim .pv-sim-sep { margin: 0 .55em; color: #8a99a3; }
+
+/* v4.15.2 set view: the left end is a selection, every row carries k of n, and one confidence panel */
+.pv-end.pv-aset { background: #eef4fb; border-color: rgba(31, 119, 180, .45); cursor: help; }
+.pv-kn { display: inline-block; margin-left: .3em; padding: 0 .35em; border-radius: 999px; font-size: .78em; font-weight: 600; color: #1f4b6e; background: #e3edf6; cursor: help; }
+.pv-set { color: #52606d; cursor: help; }
+.pv-set.pv-weak { color: #9a3b1c; }
+.pv-conf { margin: 0 0 .9em; padding: .5em .7em; border: 1px solid #d9e2ec; border-left-width: 4px; border-radius: 6px; background: #f8fafc; }
+.pv-conf h3 { margin: 0 0 .25em; font-size: .95em; }
+.pv-conf-high { border-left-color: #2f855a; }
+.pv-conf-medium { border-left-color: #b7791f; }
+.pv-conf-low { border-left-color: #9b2c2c; }
+.pv-confn { margin: .2em 0 0; padding-left: 1.2em; font-size: .85em; color: #52606d; }
+.pv-confn li { margin: .1em 0; }
+.pv-cov { margin: .4em 0 0; font-size: .85em; color: #52606d; }
+.pv-cov span { border-bottom: 1px dotted #9aa5b1; cursor: help; }
+.pv-split { margin: .5em 0 0; padding: .4em .55em; font-size: .87em; background: #fff7ed; border: 1px solid rgba(155, 44, 44, .25); border-radius: 5px; }
+.pv-splitb { margin-left: .5em; padding: 0 .55em; font-size: .95em; color: #0f6b6e; background: #e8f4f4; border: 1px solid rgba(15, 107, 110, .45); border-radius: 999px; cursor: pointer; }
+.pv-splitb:hover, .pv-splitb:focus-visible { background: #cfe9e9; }
+
+/* v4.15.6: the left box of a set view lists the selected disease names (count as a small second line) */
+.pv-end.pv-aset { flex-direction: column; gap: 2px; }
+.pv-end.pv-aset .pv-names { display: flex; flex-direction: column; gap: 1px; }
+.pv-end.pv-aset .pv-nm { display: block; }
+.pv-end.pv-aset .pv-more { font-weight: 400; color: #556; }
+.pv-end.pv-aset .pv-ncount { margin-top: 4px; font-size: .78em; font-weight: 400; color: #667; }
+/* v4.15.6: the selection-only window */
+.pv-seldia { display: block; margin-bottom: 8px; }
+.pv-seldia .pv-end { max-width: 28em; }
+.pv-evl-list { margin: 4px 0 0; padding-left: 1.1em; }
+.pv-evr { margin: 2px 0; }
+.pv-evr.pv-weak { opacity: .65; }
+.pv-evs { color: #667; font-size: .85em; font-weight: 400; }
+.pv-pairs td, .pv-pairs th { padding: 3px 8px; text-align: left; vertical-align: middle; }
+/* v4.15.8: long disease names wrap onto several lines instead of pushing the table out of the window */
+.pv-pairs { width: 100%; table-layout: fixed; }
+.pv-pairs th:nth-child(1), .pv-pairs td:nth-child(1) { width: 46%; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.pv-pairs th:nth-child(2), .pv-pairs td:nth-child(2) { width: 17%; white-space: normal; }
+.pv-pairs th:nth-child(3), .pv-pairs td:nth-child(3) { width: 20%; white-space: normal; }
+.pv-pairs th:nth-child(4), .pv-pairs td:nth-child(4) { width: 17%; }
+.pv-pairs .pv-pairb { white-space: normal; }
+.pv-out { margin: 4px 0 0; padding-left: 1.1em; }
+.pv-backp { margin: 0 0 8px; }
+
+/* v4.15.16: the radar at the top right of the selection window, beside the diagram and the closeness line */
+.pv-top { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: flex-start; }
+.pv-topl { flex: 1 1 360px; min-width: 0; }
+.pv-topl .pv-conf { margin-top: 10px; }
+.pv-radar { flex: 0 1 460px; min-width: 0; max-width: 100%; margin: 8px 0 0 auto; overflow-x: auto; }
+.pv-radar h3 { margin: 0 0 2px; font-size: 13px; }
+.pv-radar .meta { margin: 2px 0 0; }
+.pv-radar-svg { display: block; width: 100%; min-width: 340px; height: auto; }
+.pv-radar-svg text { font-family: inherit; font-size: 9.5px; fill: #333; }
+.pv-radar-svg .pv-rd-band { stroke: none; }
+.pv-radar-svg .pv-rd-g { fill: #dcf1d9; }
+.pv-radar-svg .pv-rd-y { fill: #fcf0c4; }
+.pv-radar-svg .pv-rd-r { fill: #f9d9d4; }
+.pv-radar-svg .pv-rd-ring { fill: none; stroke: #b9b9b9; stroke-width: 0.7; }
+.pv-rd-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; font-size: 11.5px; color: #52606d; }
+.pv-rd-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border: 1px solid #b9b9b9; vertical-align: -1px; }
+.pv-rd-leg .pv-rd-g { background: #dcf1d9; } .pv-rd-leg .pv-rd-y { background: #fcf0c4; } .pv-rd-leg .pv-rd-r { background: #f9d9d4; }
+.pv-radar-svg .pv-rd-spoke { stroke: #dedede; stroke-width: 0.6; }
+.pv-radar-svg .pv-rd-poly { fill: #2166ac; fill-opacity: 0.07; stroke: #1f5fa8; stroke-width: 1.3; }
+.pv-radar-svg .pv-rd-pt { fill: #2166ac; }
+.pv-radar-svg .pv-rd-tick { font-size: 8px; fill: #666; paint-order: stroke; stroke: #fff; stroke-width: 2.5px; }
+.pv-radar-svg .pv-rd-val { font-size: 9px; fill: #08306b; paint-order: stroke; stroke: #fff; stroke-width: 2.5px; }

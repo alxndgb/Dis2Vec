@@ -1,0 +1,8 @@
+/* v4.15.13: rare / common colour code for disease names in the left panel (same colours as the disease links in the chat) */
+.cls-rare:not(.pv-act2) { background: #e9d9f3; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cls-common:not(.pv-act2) { background: #d9f0d3; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+a.cls-rare:hover, button.cls-rare:hover { background: #dcc2ec; }
+a.cls-common:hover, button.cls-common:hover { background: #c3e6ba; }
+button.gd-dis.cls-rare, button.gd-dis.cls-common { padding-left: 2px; padding-right: 2px; }
+h2.cls-rare, h2.cls-common { display: inline-block; padding: 0 6px; }
+td.label.cls-rare, td.label.cls-common { border-radius: 0; }

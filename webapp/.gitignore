@@ -1,0 +1,11 @@
+# Runtime state, credentials and caches never go into git.
+/run/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+__pycache__/
+*.pyc
+*.log

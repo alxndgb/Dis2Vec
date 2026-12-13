@@ -1,0 +1,31 @@
+/* DisAtlas /nochat/ page (v4.15.22): map on the left, top-k table on the right, no assistant */
+.nc-main { display: grid; grid-template-columns: minmax(0, 1fr) 12px var(--nc-rw, minmax(0, 1fr)); column-gap: 4px; row-gap: 16px; padding: 16px 20px; align-items: start; }
+.nc-left, .nc-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.nc-right { position: sticky; top: 8px; max-height: calc(100vh - 20px); overflow: auto; }
+.nc-info { grid-column: 1 / -1; }
+.nc-main #map-panel { height: clamp(520px, calc(100vh - 230px), 820px); min-height: 520px; }
+.nc-main #panel-neigh { grid-column: auto; }
+.nc-flag { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 1px 8px; }
+.nc-note { margin: 10px 20px 0; padding: 7px 12px; border: 1px solid var(--accent2); border-radius: 4px; background: #f6e9f3; color: var(--accent2); font-size: 12px; }
+.nc-note[hidden] { display: none; }
+@media (max-width: 900px) {
+  .nc-main { grid-template-columns: minmax(0, 1fr); }
+  .nc-right { position: static; max-height: none; overflow: visible; }
+}
+
+/* v4.15.24: draggable divider between the map and the table (width kept in localStorage, double-click resets) */
+.nc-left { grid-column: 1; } .nc-right { grid-column: 3; }
+.nc-main .nc-splitter { grid-column: 2; position: sticky; top: 8px; align-self: start; height: calc(100vh - 32px); margin: 0; flex: none; }
+@media (max-width: 900px) { .nc-main .nc-splitter { display: none; } .nc-left, .nc-right { grid-column: 1 / -1; } }
+
+/* v4.15.24: empty state (no disease in the address): a short guide and what DisAtlas is */
+#nc-intro[hidden], #panel-neigh[hidden] { display: none !important; }
+.nc-intro h3 { margin: 14px 0 4px; font-size: 14px; color: var(--accent2); }
+.nc-intro p, .nc-intro li { font-size: 13px; line-height: 1.5; }
+.nc-steps { margin: 6px 0 8px 18px; padding: 0; }
+.nc-steps li { margin: 3px 0; }
+.nc-example { font: inherit; font-size: 13px; padding: 5px 12px; border: 1px solid var(--accent2); border-radius: 6px; background: #fff; color: var(--accent2); cursor: pointer; }
+.nc-example:hover, .nc-example:focus-visible { background: var(--accent2); color: #fff; }
+.nc-intro code { font-size: 12px; background: #f3f3f6; padding: 0 4px; border-radius: 3px; }
+/* v4.15.26: table rows are not clickable on this page */
+#nb-table tbody tr.row { cursor: default; }

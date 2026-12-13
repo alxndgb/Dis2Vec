@@ -1,0 +1,5 @@
+# Optional: the chat assistant (DISATLAS_CHAT=anthropic or bedrock). Without it the server runs with chat off.
+#   .venv/bin/pip install -r webapp/requirements-chat.txt
+# claude-agent-sdk ships the Claude Code CLI binary it runs per chat turn (no Node needed).
+claude-agent-sdk==0.2.177
+mcp==1.30.0

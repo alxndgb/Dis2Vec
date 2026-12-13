@@ -73,3 +73,19 @@ from the graph that `disatlas.graph.pfull_build` rebuilds from the inputs above 
 `data/derived/training_graph/training_graph_stats.json` describes it before the strip (498,155 edges). Read by the
 rebuilds that need training-graph degrees, neighbours or graph baselines (`degree_controls`, `mechdist_pair_score`,
 `si_baselines`). Source, checksum and licence status: `training_graph/SOURCE.md`.
+
+## Gene symbols and Reactome pathways for the web interface (`ncbi_gene/`, `reactome/`)
+
+Read only by the web interface (`webapp/app/release_data.py`); no manuscript, SI or response item is computed from them
+(author exception for the web interface, 2026-12-13). Built from upstream downloads by
+`scripts/maintainer/stage_webapp_gene_tables.py`, restricted to the 6,703 genes of the released disease-gene edges and
+`specific_channels/gene2go.parquet`:
+
+- `ncbi_gene/gene_symbols.tsv.gz` (6,658 rows; `ensembl`, `symbol`, `name`, `synonyms`, `ncbi_gene_id`): NCBI Gene
+  `Homo_sapiens.gene_info.gz` (Ensembl cross-references), downloaded 2026-12-13; public domain. Gene symbols for display
+  and gene search.
+- `reactome/ensembl_pathway_leaf.tsv.gz` (27,204 rows, 2,269 pathways, 5,046 genes; `ensembl`, `pathway_id`,
+  `pathway_name`): Reactome v98 `Ensembl2Reactome.txt` (lowest-level pathways, Homo sapiens), downloaded 2026-12-13;
+  CC0 (Reactome data licence). Pathway search, pathway enrichment of the briefing cards and shared pathways of the pair view.
+
+Upstream URLs and sha256 sums: `ncbi_gene/SOURCE.md`, `reactome/SOURCE.md`.

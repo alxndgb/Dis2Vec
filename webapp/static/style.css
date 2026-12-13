@@ -1,0 +1,409 @@
+:root {
+  --bg: #ffffff;
+  --panel: #f7f8fa;
+  --border: #d8dce3;
+  --text: #1a1f28;
+  --muted: #6b7280;
+  --accent: #0f8a7a;
+  --accent2: #a3348f;
+  --danger: #c0392b;
+  --hover: #edf0f4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "JetBrains Mono", "Menlo", monospace; background: var(--bg); color: var(--text); font-size: 13px; }
+header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0; color: var(--accent); }
+.release-pick { margin-left: auto; font-size: 12px; color: var(--muted); }
+select, input, button { font-family: inherit; font-size: 12px; border: 1px solid var(--border); border-radius: 4px; padding: 5px 8px; background: var(--bg); color: var(--text); }
+button { cursor: pointer; color: var(--accent); border-color: var(--accent); }
+button:disabled { color: var(--muted); border-color: var(--border); cursor: default; }
+select:focus, input:focus { outline: 1px solid var(--accent); }
+.meta, .muted { color: var(--muted); font-size: 12px; }
+.loading { color: var(--accent2); }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; padding: 16px 20px; }
+#panel-neigh, #panel-info { grid-column: 1 / -1; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+h2 { font-size: 14px; margin: 0 0 10px; color: var(--accent); }
+h2.inline { display: inline; }
+summary { cursor: pointer; }
+.controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.error { color: var(--danger); border: 1px solid var(--danger); background: #fdf2f1; padding: 6px 8px; border-radius: 4px; margin: 6px 0; white-space: pre-wrap; }
+.card { margin-top: 8px; padding: 6px 8px; border: 1px dashed var(--border); border-radius: 4px; background: var(--bg); }
+.card b { color: var(--accent); }
+.search { position: relative; }
+.search input { width: 100%; }
+.dropdown { position: absolute; z-index: 10; left: 0; right: 0; top: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; max-height: 300px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.dropdown div { padding: 5px 8px; cursor: pointer; border-bottom: 1px solid var(--hover); }
+.dropdown div:hover, .dropdown div.active { background: var(--hover); }
+.dropdown .id { color: var(--muted); }
+.table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--hover); white-space: nowrap; }
+td.label { white-space: normal; }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: normal; }
+tbody tr.row { cursor: pointer; }
+tbody tr.row:hover { background: var(--hover); }
+tbody tr.sel { background: #e3f3f0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { font-size: 11px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--border); }
+.tag.rare { color: var(--accent2); border-color: var(--accent2); }
+.tag.common { color: var(--accent); border-color: var(--accent); }
+.pair-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lbl { color: var(--muted); margin-bottom: 4px; }
+.bigprob { font-size: 22px; color: var(--accent); margin: 10px 0 4px; }
+.bars { margin-top: 8px; }
+.bar-row { display: grid; grid-template-columns: 80px 1fr 60px; gap: 8px; align-items: center; margin: 3px 0; }
+.bar-track { background: var(--hover); height: 10px; border-radius: 2px; overflow: hidden; }
+.bar-fill { background: var(--accent); height: 100%; }
+dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 8px 0; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; word-break: break-all; }
+pre.doc { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 8px; max-height: 420px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+h3 { font-size: 13px; margin: 14px 0 4px; }
+footer { padding: 10px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+footer span { color: var(--accent); }
+
+/* ---- layout v2: map on top, chat docked right ---- */
+.layout { display: flex; align-items: flex-start; gap: 0; }
+.layout > main { flex: 1 1 auto; min-width: 0; }
+#map-panel { grid-column: 1 / -1; height: 520px; min-height: 520px; overflow: hidden; position: relative; padding: 0; }
+#chat-panel { flex: 0 0 380px; width: 380px; margin: 16px 20px 16px 0; position: sticky; top: 8px;
+  height: calc(100vh - 32px); overflow: hidden; display: flex; flex-direction: column; }
+body.chat-collapsed #chat-panel { display: none; }
+#chat-toggle[aria-expanded="false"] { color: var(--muted); border-color: var(--border); }
+@media (max-width: 640px) {
+  .layout { flex-direction: column; align-items: stretch; }
+  #chat-panel { flex: none; width: auto; margin: 0 20px 16px; position: static; height: 560px; }
+}
+.highlight-bar { display: flex; gap: 12px; align-items: center; padding: 6px 20px; background: #f6e9f3;
+  border-bottom: 1px solid var(--accent2); color: var(--accent2); font-size: 12px; }
+.highlight-bar[hidden] { display: none; }
+tbody tr.hl td { background: #f6e9f3; }
+tbody tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--accent2); }
+
+/* ---- header selection + chat splitter (layout.js) ---- */
+.header-selected { font-size: 12px; color: var(--text); max-width: 38vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-selected b { color: var(--accent2); font-weight: 600; }
+.header-selected .sel-id { color: var(--muted); }
+.header-selected[hidden] { display: none; }
+.splitter { flex: 0 0 9px; align-self: stretch; margin: 16px 2px; cursor: col-resize; position: relative; touch-action: none; border-radius: 4px; }
+.splitter::before { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: var(--border); }
+.splitter:hover::before, .splitter:focus-visible::before, body.splitter-dragging .splitter::before { width: 3px; left: 3px; background: var(--accent); }
+.splitter:focus { outline: none; }
+body.splitter-dragging { cursor: col-resize; user-select: none; }
+body.splitter-dragging #map-panel canvas { pointer-events: none; }
+#chat-panel { min-width: 280px; max-width: 80vw; }
+body.chat-collapsed .splitter { display: none; }
+@media (max-width: 640px) { .splitter { display: none; } #chat-panel { width: auto !important; max-width: none; } }
+/* splitter: sticky full-height line next to the panel, with a visible grip */
+.splitter { flex: 0 0 12px; align-self: flex-start; position: sticky; top: 8px; height: calc(100vh - 32px); margin: 16px 0; }
+.splitter::before { left: 5px; }
+.splitter:hover::before, .splitter:focus-visible::before, body.splitter-dragging .splitter::before { width: 3px; left: 4px; }
+.splitter::after { content: ""; position: absolute; top: 50%; left: 2px; width: 8px; height: 36px; margin-top: -18px;
+  border-radius: 4px; background: var(--panel); border: 1px solid var(--border);
+  background-image: radial-gradient(var(--muted) 1px, transparent 1.2px); background-size: 4px 6px; background-position: center; }
+.splitter:hover::after, body.splitter-dragging .splitter::after { border-color: var(--accent); }
+
+/* ---- unselect controls ---- */
+.header-selected { display: inline-flex; align-items: center; gap: 2px; }
+.sel-clear { margin-left: 6px; padding: 0 6px; line-height: 16px; font-size: 14px; border: 1px solid var(--border); border-radius: 9px;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.sel-clear:hover { color: var(--accent2); border-color: var(--accent2); }
+.q-clear { margin-top: 6px; font-size: 11px; padding: 1px 8px; border: 1px solid var(--border); border-radius: 4px;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.q-clear:hover { color: var(--accent2); border-color: var(--accent2); }
+
+/* ---- collapsible query panel (above the map) ---- */
+.query-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 8px; }
+.query-col { min-width: 0; position: relative; }
+.query-col .lbl { font-weight: 600; margin-bottom: 4px; }
+.sym { display: inline-block; width: 1.1em; text-align: center; font-size: 13px; }
+.drug-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.drug-chip { font: inherit; font-size: 12px; padding: 2px 8px; border: 1px solid var(--border, #ddd); border-radius: 12px; background: #fff; cursor: pointer; }
+.drug-chip.off { opacity: .4; text-decoration: line-through; }
+.drug-zoom { font: inherit; font-size: 12px; margin-left: 6px; padding: 1px 8px; }
+/* v4.11.4: narrow card: identifier + counts + the button share the first row (the button stays at the right), the status chips wrap below it */
+.drug-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0 2px; }
+.drug-head .drug-n { flex: 1 1 140px; min-width: 0; }
+.drug-head .drug-zoom { margin-left: auto; white-space: nowrap; flex: 0 0 auto; }
+.drug-chip { white-space: nowrap; }
+.drug-list li { overflow-wrap: anywhere; }
+
+.drug-list { margin: 4px 0; padding-left: 4px; list-style: none; max-height: 160px; overflow: auto; font-size: 12px; }
+.drug-list li { margin: 1px 0; }
+
+/* ---- floating query panel (v17) ---- */
+/* the Query bar stays in the page flow; its open content floats over the map instead of pushing it down */
+
+/* ---- selected bar (v18): sits between the map and the Top-K table ---- */
+.selected-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -8px 0 -4px;
+  padding: 7px 12px; border: 1px solid var(--accent2); border-left: 4px solid var(--accent2); border-radius: 6px;
+  background: #f6e9f3; font-size: 13px; color: var(--text); min-width: 0; }
+.selected-bar b { color: var(--accent2); font-weight: 600; }
+.selected-bar .sel-id { color: var(--muted); }
+.selected-bar .sel-hint { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.selected-bar .sel-clear { margin-left: auto; font-size: 12px; line-height: 18px; padding: 1px 10px; border-radius: 4px;
+  border-color: var(--accent2); color: var(--accent2); }
+.selected-bar .sel-clear:hover { background: var(--accent2); color: #fff; }
+.selected-bar.empty { border-color: var(--border); border-left-color: var(--border); background: transparent; color: var(--muted); font-size: 12px; }
+
+/* ---- multi-selection tags (v23) ---- */
+.selected-bar .sel-lab { color: var(--muted); font-size: 12px; }
+.selected-bar .sel-tags { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.selected-bar .sel-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 260px; padding: 1px 2px 1px 8px;
+  border: 1px solid var(--accent2); border-radius: 11px; background: #fff; font-size: 12px; line-height: 18px; }
+.selected-bar .sel-tag .sel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selected-bar .sel-tag .sel-note { color: var(--muted); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+.selected-bar .sel-tag.noted { border-style: dashed; }
+.selected-bar .sel-x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 16px; padding: 0 5px; border-radius: 8px; }
+.selected-bar .sel-x:hover { background: var(--accent2); color: #fff; }
+.selected-bar .sel-more { border: 0; background: transparent; color: var(--accent2); cursor: pointer; font-size: 12px; text-decoration: underline; }
+.selected-bar .sel-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.selected-bar .sel-topk { font-size: 12px; line-height: 18px; padding: 1px 10px; border-radius: 4px; border: 1px solid var(--accent2);
+  background: var(--accent2); color: #fff; cursor: pointer; }
+.selected-bar .sel-topk.on { background: #fff; color: var(--accent2); }
+.selected-bar .sel-clear { margin-left: 0; }
+
+/* search dropdowns: browse on focus, paged */
+.dropdown { max-height: 340px; }
+.dropdown div.dd-foot { position: sticky; bottom: 0; cursor: default; background: var(--bg); color: var(--muted); font-size: 11.5px;
+  border-top: 1px solid var(--border); border-bottom: 0; padding: 3px 8px; }
+.dropdown div.dd-foot:hover { background: var(--bg); }
+
+/* web app version badge, top left next to the title */
+.app-version { font-size: 11px; color: var(--muted, #666); border: 1px solid var(--border); border-radius: 10px; padding: 1px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---- one-line search bar (v4.3): disease | drug | gene/pathway/process; replaces the Query panel ---- */
+.qbar { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr); gap: 8px;
+  padding: 6px 10px; position: relative; z-index: 40; align-items: start; }
+.qfield { position: relative; min-width: 0; }
+.qfield .search, .qfield .gd-search { position: relative; max-width: none; z-index: 2; }
+.qfield input[type="search"] { width: 100%; box-sizing: border-box; height: 32px; padding: 5px 10px 5px 32px; font-size: 13px;
+  border: 1px solid var(--border, #d8dce3); border-radius: 16px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.qfield input[type="search"]:focus { outline: none; border-color: var(--accent, #2563eb); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.qico { position: absolute; left: 10px; top: 8px; width: 16px; height: 16px; z-index: 3; pointer-events: none;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.ico-disease { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.8%204.6a5.5%205.5%200%200%200-7.8%200L12%205.7l-1-1.1a5.5%205.5%200%200%200-7.8%207.8L12%2021l8.8-8.6a5.5%205.5%200%200%200%200-7.8z%22/%3E%3Cpath%20d%3D%22M3.5%2012h4l2-3%203%206%202-3h6%22/%3E%3C/svg%3E"); background: #c2185b; }
+.ico-drug { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.5%2020.5%203.5%2013.5a5%205%200%200%201%207-7l7%207a5%205%200%200%201-7%207z%22/%3E%3Cpath%20d%3D%22m8.5%208.5%207%207%22/%3E%3C/svg%3E"); background: #0f766e; }
+.ico-gene { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%203c0%206%2010%206%2010%2012s-10%206-10%206%22/%3E%3Cpath%20d%3D%22M17%203c0%206-10%206-10%2012s10%206%2010%206%22/%3E%3Cpath%20d%3D%22M8.5%207h7M9%2011.5h6M9%2016.5h6%22/%3E%3C/svg%3E"); background: #6d28d9; }
+.qbar .gd-head { display: none; }                        /* hint lives in the box tooltip and placeholder */
+.qbar .gd-res { position: absolute; left: 0; right: 0; top: 36px; z-index: 30; max-height: 45vh; overflow: auto; margin: 0;
+  box-shadow: 0 10px 24px rgba(0,0,0,.16); }
+#query-card[hidden] { display: none; }
+/* drug details float under the Drug box (no vertical space taken); fold to a single line */
+#drug-card { position: absolute; left: 0; top: 36px; width: max(100%, 340px); z-index: 30; max-height: 42vh; overflow: auto; margin: 0;
+  padding: 7px 10px; box-shadow: 0 10px 24px rgba(0,0,0,.16); border-top: 3px solid #0f766e; }
+#drug-card.muted { display: none; }
+#drug-card.folded { max-height: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#drug-card.folded .drug-chips, #drug-card.folded .drug-list, #drug-card.folded > .meta { display: none; }
+#drug-card .drug-fold { border: none; background: transparent; cursor: pointer; font-size: 13px; padding: 0 5px 0 0; color: var(--muted); }
+#drug-card .drug-clear { margin: 0 0 0 6px; }
+@media (max-width: 760px) { .qbar { grid-template-columns: 1fr; } }
+
+/* ---- inline heading / button icons (same line height, no extra space) ---- */
+.hico { display: inline-block; width: 1em; height: 1em; margin-right: .38em; vertical-align: -.14em; background: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.ico-net { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%224.5%22%20cy%3D%225%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%225%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%224.5%22%20cy%3D%2219%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%2219%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22m6%206.5%204.2%203.7M18%206.5l-4.2%203.7M6%2017.5l4.2-3.7M18%2017.5l-4.2-3.7%22/%3E%3C/svg%3E"); color: #2c7bb6; }
+.ico-info { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.5%22/%3E%3Cpath%20d%3D%22M12%2011v6M12%207.5v.01%22/%3E%3C/svg%3E"); color: #64748b; }
+.ico-chat { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2012a8%208%200%200%201-11.6%207.1L4%2020.5l1.4-4.6A8%208%200%201%201%2021%2012z%22/%3E%3Cpath%20d%3D%22M8.5%2011h.01M12%2011h.01M15.5%2011h.01%22/%3E%3C/svg%3E"); }
+.ico-layers { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%203%209.5%205-9.5%205-9.5-5z%22/%3E%3Cpath%20d%3D%22m2.5%2013%209.5%205%209.5-5%22/%3E%3C/svg%3E"); color: #64748b; }
+.ico-atlas { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%227%22%20r%3D%222.3%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%226%22%20r%3D%222.3%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2217%22%20r%3D%222.3%22/%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%2215.5%22%20r%3D%221.6%22/%3E%3Ccircle%20cx%3D%224.5%22%20cy%3D%2216%22%20r%3D%221.6%22/%3E%3Cpath%20d%3D%22M8%208l2.8%207M15.2%207.4%2013%2015M8.3%207l6.4-.8%22/%3E%3C/svg%3E"); color: #7b3294; }
+
+/* v4.3.1: an open dropdown always sits above the neighbouring boxes; lists are wide enough not to wrap drug names */
+.qfield { z-index: 1; }
+.qfield:focus-within { z-index: 60; }
+.qbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); row-gap: 6px; }   /* Disease | Drug 50/50; Gene/pathway/process spans the row below */
+.qbar #guide-panel { grid-column: 1 / -1; }
+.qfield .dropdown, .qfield .gd-dd { left: 0; right: auto; width: max(100%, 440px); max-width: 92vw; max-height: 52vh; overflow-y: auto; z-index: 61; }
+/* v4.11.3: the gene / pathway / process list may extend over the chat, so each row has room for its detail while it is open */
+.qfield-bio .gd-dd { left: 0; right: auto; width: max(100%, 560px); max-width: min(92vw, 760px); }
+.qfield .gd-dd .gd-opt { white-space: normal; }
+.gd-foot { position: sticky; bottom: 0; padding: 4px 10px; font-size: 11px; color: var(--muted); background: #f8fafc; border-top: 1px solid var(--border, #e2e8f0); }
+
+/* v4.3.5: drug list styled like the gene/pathway list; drug details in a floating card on the map */
+.qfield .drug-dd .gd-opt { white-space: normal; }
+.drug-dd .muted, .drug-dd .dd-foot { padding: 5px 8px; font-size: 12px; color: var(--muted); }
+.drug-kind { min-width: 62px; }
+.drug-pop { left: auto; right: 8px; top: 44px; border-top: 3px solid #0f766e; }
+.drug-pop .qico-inline { width: 15px; height: 15px; flex: 0 0 15px; background: #0f766e;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.drug-pop #drug-card { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; border: 0; padding: 0; margin: 0; background: transparent; }
+.drug-pop #drug-card > b:first-child { display: none; }        /* the name is already in the card header */
+
+/* v4.3.5: k selector inside the Selected bar */
+.selected-bar .sel-k { font-size: 12px; color: var(--accent2); display: inline-flex; align-items: center; gap: 4px; }
+.selected-bar .sel-k select { font-size: 12px; padding: 0 2px; }
+
+/* ---- v4.3.6: vertical-space pass ------------------------------------------------------------ */
+/* thin header: logo + release picker only; version, subtitle and load status pop in on hover (no reflow: single line) */
+header { padding: 3px 12px !important; gap: 10px !important; align-items: center !important; flex-wrap: nowrap !important; min-height: 26px;
+  white-space: nowrap; overflow: hidden; position: relative; z-index: 40; transition: background .15s, box-shadow .15s; }
+header h1 { font-size: 14px !important; line-height: 20px; }
+header .app-version, header > .meta, header #release-status { opacity: 0; max-width: 0; overflow: hidden; transition: opacity .15s, max-width .2s; }
+header:hover, header:focus-within { background: var(--panel, #fff); box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+header:hover .app-version, header:hover > .meta, header:hover #release-status,
+header:focus-within .app-version, header:focus-within > .meta, header:focus-within #release-status { opacity: 1; max-width: 520px; }
+header .release-pick { margin-left: auto; font-size: 12px; }
+header .release-pick select { padding: 1px 4px; font-size: 12px; }
+/* tighter page and panel paddings */
+main { gap: 6px !important; padding: 6px 10px !important; }
+.panel { padding: 6px 8px !important; }
+.panel > h2 { margin: 0 0 4px; }
+#panel-search { padding: 0 !important; border: 0 !important; background: transparent !important; }
+.qbar { gap: 6px !important; row-gap: 4px !important; }
+.splitter { margin: 6px 0 !important; height: calc(100vh - 12px) !important; }
+#chat-panel { top: 6px; }
+#chat-panel { margin: 6px 10px 6px 0 !important; top: 6px !important; height: calc(100vh - 12px) !important; }
+@media (max-width: 640px) { #chat-panel { margin: 0 10px 8px !important; height: 560px !important; } }
+.map-legend-hint { font-size: 11px; }
+
+/* ---- v4.4: shorter search boxes ---- */
+.qfield input[type="search"] { height: 26px !important; padding: 2px 8px 2px 28px !important; font-size: 12.5px !important; border-radius: 13px; }
+.qico { top: 5px !important; left: 8px !important; width: 15px !important; height: 15px !important; }
+.qbar { gap: 5px !important; row-gap: 3px !important; }
+.qbar .gd-res, #drug-card { top: 28px !important; }
+
+/* v4.4.9: disease dropdown context chips */
+.dropdown .dz-area { display: inline-block; width: 18px; text-align: center; margin-right: 4px; font-size: 13px; }
+.dropdown .dz-area.dz-none { color: #bbb; }
+.dropdown .dz-clu { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; line-height: 15px; padding: 0 6px 0 4px; margin-right: 6px;
+  border: 1px solid #ccc; border-radius: 9px; color: #333; background: #fafafa; vertical-align: 1px; white-space: nowrap; font-family: system-ui, sans-serif; }
+.dropdown .dz-clu i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+
+/* v4.6.0 H51: infectious neighbours grouped after disease-specific ones (display only) */
+.nb-prio { white-space: nowrap; cursor: help; }
+.tag.inf { color: #6b7380; border-color: #b8bec6; font-size: 0.85em; }
+tr.nb-inf-head td { background: var(--hover, #f3f4f6); padding: 4px 6px; font-size: 0.92em; cursor: pointer; }
+tr.nb-inf-head button.nb-inf-tog { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
+tr.nb-inf-head .nb-inf-i { color: #6b7380; cursor: help; }
+tbody tr.row.nb-inf td { color: #5d6570; }
+
+/* v4.6.0 evidence trace (shared neighbours) with display rules */
+.tr-box{margin-top:10px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#fafafa}
+.tr-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tr-help-b{background:none;border:0;color:#2563eb;cursor:pointer;font-size:12px;padding:0}
+.tr-help{margin:6px 0;max-width:72ch}
+.tr-help p{margin:4px 0}
+.tr-list{margin:6px 0 4px 18px;padding:0}
+.tr-list li{margin:2px 0}
+.tr-list li.tr-inf{color:#6b7280}
+.tr-list li.tr-sep{list-style:none;margin-left:-18px;margin-top:6px;font-style:italic}
+.tag.hub{background:#fef3c7;color:#92400e}
+
+.tw-box { margin-top: .6rem; border-top: 1px solid var(--line, #ddd); padding-top: .4rem; }
+.tw-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .6rem; }
+.tw-col ol { margin: .2rem 0 0 1.1rem; padding: 0; }
+
+.standalone-link { text-decoration: none; color: var(--accent, #1f5fa8); cursor: pointer; }
+.standalone-link:hover { text-decoration: underline; }
+.standalone-link[hidden] { display: none; }
+
+/* ---- v4.9.0: no nested scroll traps ------------------------------------------------------------------------------ */
+/* the neighbour table grows with the page; its header row sticks to the top of the window (the page header is not sticky) */
+.table-wrap { max-height: none; overflow: visible; }
+#nb-table thead th { position: sticky; top: 0; z-index: 3; background: var(--panel); box-shadow: inset 0 -1px 0 var(--border); }
+/* narrow windows: the wide table scrolls sideways inside its box (the header then sticks to that box, not the page) */
+@media (max-width: 900px) { .table-wrap { overflow-x: auto; } }
+/* v4.11.2: wider than its card (tablefit.js): the box scrolls sideways and downwards, the header sticks to the box instead of spilling over the chat */
+.table-wrap.wide { overflow: auto; max-height: max(320px, calc(100vh - 150px)); overscroll-behavior: auto; }
+/* boxes that keep an inner scroll pass the wheel on to the page once they reach an end */
+pre.doc, .drug-list, .dropdown, .gd-dd, .gd-res, #drug-card, .qbar .gd-res, .tr-help { overscroll-behavior: auto; }
+
+/* ---- v4.9.0: section rail on the left edge of the left panel (rail.js) ------------------------------------------- */
+.sec-rail { position: fixed; left: 0; top: 34px; bottom: 10px; z-index: 50; width: 14px; display: flex; flex-direction: column;
+  padding: 6px 0; box-sizing: border-box; border-right: 1px solid transparent; background: transparent;
+  transition: width .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease; overflow: hidden; }
+.sec-rail[hidden] { display: none; }
+.sec-rail:hover, .sec-rail:has(:focus-visible) { width: 132px; background: rgba(247,248,250,.97); border-right-color: var(--border); box-shadow: 2px 0 8px rgba(0,0,0,.08); }
+.sec-rail-track { position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--border); }
+.sec-rail-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; border-radius: 1px; background: var(--accent); }
+.sec-rail ol { position: relative; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+.sec-rail li { margin: 0; padding: 0; }
+.sec-rail a { display: flex; align-items: center; gap: 8px; height: 20px; padding: 0 6px 0 3px; color: var(--muted); text-decoration: none;
+  font-size: 11.5px; white-space: nowrap; border-radius: 0 4px 4px 0; }
+.sec-rail a::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--bg); border: 1px solid #a9b0bb; box-sizing: border-box; }
+.sec-rail a .sec-lbl { opacity: 0; transition: opacity .12s; }
+.sec-rail:hover a .sec-lbl, .sec-rail:has(:focus-visible) a .sec-lbl { opacity: 1; }
+.sec-rail a:hover, .sec-rail a:focus-visible { color: var(--text); background: var(--hover); outline: none; }
+.sec-rail a[aria-current="true"] { color: var(--accent); font-weight: 600; }
+.sec-rail a[aria-current="true"]::before { background: var(--accent); border-color: var(--accent); }
+body.has-rail main { padding-left: 22px !important; }
+@media (max-width: 760px) { .sec-rail { display: none !important; } body.has-rail main { padding-left: 10px !important; } }
+[data-rail-target] { scroll-margin-top: 6px; }
+
+/* v4.10.0 shading: hub-disease links (lighter shade) and benchmark-holdout links (violet) are shown, never hidden by the app */
+.sh-hub, .tr-list li.tr-hub { opacity: .55; }
+.sh-hub:hover, .tr-list li.tr-hub:hover { opacity: .9; }
+.sh-holdout { border-left: 3px dashed #7C3AED; padding-left: 3px; background: #f5f3ff; }
+a.md-map.sh-holdout { border-left: 0; padding-left: 0; background: #ede9fe; text-decoration-style: dashed; }
+.tag.hub { background: #f3f4f6; color: #4b5563; border-color: #9CA3AF; font-size: .85em; }
+.tag.holdout { background: #ede9fe; color: #5b21b6; border-color: #7C3AED; border-style: dashed; font-size: .85em; }
+.sh-toggle { font: inherit; font-size: 11px; margin: 2px 4px 2px 0; padding: 1px 6px; border: 1px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; }
+.sh-toggle.off, .map-legend-sh.off { opacity: .45; text-decoration: line-through; }
+.sh-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 2px solid #9CA3AF; background: transparent; }
+.sh-swatch.sh-hub { background: #d1d5db; opacity: 1; }
+.sh-swatch.sh-holdout { border: 2px dashed #7C3AED; background: transparent; padding: 0; }
+.map-legend-sh { cursor: pointer; }
+.drug-sh { margin: 2px 0 4px; }
+
+/* v4.10.4: read-only settings panel (the "settings" tab shows with the other header items on hover) */
+#settings-link { cursor: pointer; }
+.settings-pop { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px 16px; background: rgba(15, 23, 42, .35); }
+.settings-pop[hidden] { display: none; }
+.settings-box { background: #fff; border: 1px solid var(--border, #d0d7de); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); width: min(720px, 100%); max-height: calc(100vh - 80px); display: flex; flex-direction: column; }
+.settings-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border, #d0d7de); }
+.settings-head b { font-size: 14px; }
+.settings-head .meta { font-size: 11px; color: #667; }
+.settings-head button { margin-left: auto; font-size: 12px; padding: 1px 10px; border: 1px solid #c9c9c9; border-radius: 4px; background: #fff; cursor: pointer; }
+.settings-json { margin: 0; padding: 10px 12px; overflow: auto; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; background: #f8fafc; border-radius: 0 0 8px 8px; user-select: text; }
+
+/* v4.10.14: the rail is docked as a narrow icon strip (muted) and opens fully, with labels, on hover or focus */
+.sec-rail { width: 30px; background: rgba(247,248,250,.9); border-right: 1px solid var(--border); padding: 8px 0; }
+.sec-rail:hover, .sec-rail:has(:focus-visible) { width: 150px; background: #f7f8fa; box-shadow: 3px 0 10px rgba(0,0,0,.12); }
+.sec-rail-track { left: 2px; top: 8px; bottom: 8px; }
+.sec-rail a { height: 28px; padding: 0 8px 0 8px; gap: 10px; border-radius: 0 6px 6px 0; font-size: 12px; }
+.sec-rail a::before { content: none; display: none; }
+.sec-rail .sec-ico { flex: none; display: inline-flex; width: 16px; height: 16px; opacity: .55; transition: opacity .12s; }
+.sec-rail .sec-ico svg { display: block; }
+.sec-rail a:hover .sec-ico, .sec-rail a:focus-visible .sec-ico, .sec-rail:hover .sec-ico { opacity: .85; }
+.sec-rail a[aria-current="true"] { background: rgba(15,118,110,.10); }
+.sec-rail a[aria-current="true"] .sec-ico, .sec-rail:hover a[aria-current="true"] .sec-ico { opacity: 1; }
+body.has-rail main { padding-left: 40px !important; }
+@media (max-width: 760px) { .sec-rail { display: none !important; } body.has-rail main { padding-left: 10px !important; } }
+
+/* v4.10.15: Disease | Drug | Gene, pathway or process share one line; below 820 px wide they fall back to two rows, below 560 px to one column */
+.qbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr); }
+.qbar #guide-panel { grid-column: auto; }
+@media (max-width: 820px) { .qbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .qbar #guide-panel { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .qbar { grid-template-columns: minmax(0,1fr); } }
+
+/* v4.10.16: by default the map area and the assistant panel split the width 50/50 (the docked rail's padding sits inside the map side);
+   a dragged width (inline flex-basis, no growth) still wins, and double-clicking the splitter returns to 50/50 */
+@media (min-width: 641px) {
+  .layout > main { flex: 1 1 0; }
+  #chat-panel { flex: 1 1 0; width: auto; }
+}
+
+/* v4.11.0 briefing: group-anchor notice */
+.gd-group { margin: 6px 0 10px; padding: 8px 10px; border-left: 3px solid #0f6b6e; background: #e0f1f1; border-radius: 3px; font-size: 13px; line-height: 1.45; }
+.gd-group .gd-btn { margin-left: 6px; }
+/* v4.11.5: the rail opens on hover (or keyboard focus) and closes as soon as the pointer leaves; a mouse click no longer keeps it open */
+
+/* v4.14.1 drug card: mechanism line and outside-link tags */
+.drug-ext { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0; }
+.drug-ext .drug-moa { flex: 1 1 100%; font-size: 12px; line-height: 1.35; }
+.drug-ext-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+a.drug-ext-tag { display: inline-block; padding: 0 8px; font-size: 11px; line-height: 1.7; color: #0f6b6e; background: #e8f4f4; border: 1px solid rgba(15, 107, 110, .45); border-radius: 999px; text-decoration: none; white-space: nowrap; }
+a.drug-ext-tag:hover, a.drug-ext-tag:focus-visible { background: #cfe9e9; text-decoration: underline; }
+
+/* v4.14.4: the search bar reads Disease | Gene, pathway or process | Drug (the drug box moved to the right) */
+@media (min-width: 821px) { .qbar { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr); } }
+@media (max-width: 820px) { .qbar #guide-panel { order: 3; } }   /* keeps Disease | Drug on the first row when the bar wraps */
+.qfield-drug .dropdown, .qfield-drug .gd-dd, .qfield-drug .drug-dd { left: auto; right: 0; }   /* the drug box is at the right edge: open its lists leftwards */
+.qfield-drug #drug-card { left: auto; right: 0; }
+@media (max-width: 560px) { .qbar #guide-panel { order: 0; } .qfield-drug .dropdown, .qfield-drug .gd-dd, .qfield-drug .drug-dd, .qfield-drug #drug-card { left: 0; right: auto; } }
+
+/* the release data have no drug tables: the drug search field is hidden */
+.qfield[hidden] { display: none !important; }
+/* v4.14.4: the chat panel was as tall as the window and its input row ran off the bottom; leave a 16 px gap */
+#chat-panel { height: calc(100vh - 28px) !important; }
