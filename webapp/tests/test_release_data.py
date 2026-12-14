@@ -150,3 +150,30 @@ def test_drug_layer_from_release(store):
     json.dumps(card, allow_nan=False)
     out, n = page_tools.run(store, "get_drug_diseases", {"compound_id": "CHEMBL:CHEMBL1201828"}, page_tools.ActionList({}))
     assert n == len(out["rows"]) > 0 and "SI mechanism-timeline" in out["note"]
+
+
+@have_zenodo
+def test_body_system_shows_names_not_ids(store):
+    from app import annotations as ann
+    A = ann.load(rd.RELEASE)
+    vals = {v for v in A["columns"]["area_fine"] if v}
+    names = set(rd.body_system_names().values())
+    assert vals and not any(str(v).startswith("MONDO:") for v in vals), sorted(vals)[:5]
+    assert vals <= names | {"multiple body systems"}
+
+
+@have_zenodo
+def test_trial_phases_are_used(store):
+    from app import drugs
+    I = drugs._load()
+    tp = rd.trial_phase()
+    assert set(tp["max_phase"]) <= {1, 2, 3, 4}
+    ev = rd.drug_events()
+    assert set(map(tuple, tp[["compound_id", "disease_id"]].to_numpy())) <= set(map(tuple, ev[["compound_id", "disease_id"]].to_numpy()))
+    df = I["df"].set_index(["compound_id", "disease_id"])
+    for c, d, p in tp.sample(200, random_state=0).itertuples(index=False):
+        s = df.loc[(c, d), "status"]
+        assert s == "approved" or STATUS_RANK[s] <= STATUS_RANK["phase%d" % p], (c, d, p, s)
+
+
+STATUS_RANK = {s: i for i, s in enumerate(["approved", "phase4", "phase3", "phase2", "phase1", "other"])}

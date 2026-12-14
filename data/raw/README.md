@@ -98,3 +98,11 @@ molecules named like an SI mechanism-timeline drug. Fetched from the ChEMBL web 
 `scripts/maintainer/stage_webapp_drug_names.py`; CC BY-SA 3.0. Read only by the web interface (`webapp/app/drugs.py`), for
 drug names in drug search and the drug card (author exception for the web interface, 2026-12-13). `max_phase` is ChEMBL's
 drug-level phase over all indications, not a per-disease status. Source details: `chembl/SOURCE.md`.
+
+## Trial phase per drug-disease pair for the web interface drug layer (`drug_trials/`)
+
+`drug_trials/trial_phase.tsv.gz` (69,328 rows; `compound_id`, `disease_id`, `max_phase`): the highest trial phase (1-4;
+4 = phase IV / post-marketing) of the drug-disease pairs of `zenodo/event_time/event_percentiles.parquet` that have a phase
+on record in the authors' standardised trial summary (BIKG trial records). Phase only (author decision 2026-12-13): no
+approval status, trial counts, trial ids, dates or labels. Read only by the web interface (`webapp/app/drugs.py`), for the
+drug status shown on the drug card and the map. Source checksum and rule: `drug_trials/SOURCE.md`.

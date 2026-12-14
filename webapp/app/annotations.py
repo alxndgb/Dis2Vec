@@ -31,7 +31,7 @@ FIELDS = {
     "gene_count": ("Genes with evidence", "count",
                    "genes linked by the released disease-gene table (GenCC, Orphanet, Open Targets, public curated sources)"),
     "pathway_count": ("Pathways (Reactome, via genes)", "count", "Reactome lowest-level pathways containing any of the disease's genes"),
-    "area_fine": ("Body system", "cat", "MONDO body-system class of the disease ('multiple' if more than one)"),
+    "area_fine": ("Body system", "cat", "MONDO body-system class of the disease (one of 19; 'multiple body systems' if more than one)"),
     "therapeutic_area_proxy": ("Cluster type", "cat", "theme of the disease's cluster (Table S10)"),
     "drug_count": ("Drugs (trial or approved)", "count",
                    "distinct drugs with a recorded trial (event-time data, 1996-2021) or an FDA approval (SI mechanism-timeline classes)"),
@@ -61,10 +61,11 @@ def _build(release: str) -> dict:
         for e, p in zip(rl["ensembl"], rl["pathway_id"]):
             gene_rx[e].add(p)
     bs = rd.mondo_body_system()
+    names = rd.body_system_names()                    # categories hold MONDO class ids; show their names
     area = {}
     for d, c in zip(bs["disease_id"], bs["categories"]):
-        parts = [x for x in str(c or "").split("|") if x]
-        area[d] = parts[0] if len(parts) == 1 else ("multiple" if parts else None)
+        parts = [names.get(x, x) for x in str(c or "").split("|") if x]
+        area[d] = parts[0] if len(parts) == 1 else ("multiple body systems" if parts else None)
     m = rd.disease_map()
     theme_of = {int(str(c).lstrip("c")): t for c, t in zip(rd.cluster_summary()["cluster"], rd.cluster_summary()["theme"])}
     cl = {d: theme_of.get(int(c)) for d, c in zip(m["disease_id"], m["cluster"])}

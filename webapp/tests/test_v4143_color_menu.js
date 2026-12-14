@@ -59,7 +59,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.ok(M && M.encoding().annotations_loaded, "map and annotations loaded");
   assert.ok(!/map-show/.test(h) && !/<label>Show /.test(h), "no Show drop-down");
   assert.ok(/<label>Color <select class="map-colour">/.test(h) && !/Colour/.test(h), "label is Color (US spelling)");
-  for (const v of ["gene_count", "symptom_count", "pathway_count", "gwas_any", "prev_known"]) assert.ok(h.indexOf('value="' + v + '"') > h.indexOf("map-colour") && h.indexOf('value="' + v + '"') < h.indexOf("map-size"), "Color item " + v);
+  for (const v of ["gene_count", "symptom_count", "pathway_count"]) assert.ok(h.indexOf('value="' + v + '"') > h.indexOf("map-colour") && h.indexOf('value="' + v + '"') < h.indexOf("map-size"), "Color item " + v);
   M.setColour("gene_count"); assert.strictEqual(M.encoding().colour_by, "gene_count");
   const toggles = legend.children.filter((c) => c._cls.has("map-legend-toggle")).map((c) => c.dataset.cat).sort();
   assert.deepStrictEqual(toggles, ["has genes", "no genes"], "has / none legend: " + legend.textContent);

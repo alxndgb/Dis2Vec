@@ -152,7 +152,7 @@ SPECS = [
                      "of ids), zoom in/out by a factor, pan/box-zoom tool, or save the map as PNG. Zooming is gentle: the "
                      "frame is padded and capped (about 3.5x the whole-map view), and the page shows a 'Back to full map' button.",
          input_schema={"type": "object", "properties": {
-             "colour": {"type": "string", "enum": ["class", "cancer", "cluster", "area_fine", "therapeutic_area_proxy", "gwas_any", "prev_known", "conf_rank"]},
+             "colour": {"type": "string", "enum": ["class", "cancer", "cluster", "area_fine", "therapeutic_area_proxy", "conf_rank"]},
              "zoom_to": {"type": "string", "description": "fit | query | selection | neighbours | highlight | drug | layer:<label>"},
              "zoom_ids": _IDS,
              "zoom_factor": {"type": "number", "description": ">1 zooms in, <1 out"},
@@ -175,26 +175,26 @@ SPECS = [
     dict(name="set_map_encoding",
          description="Set what the map encodes, like the map's Colour / Size / Show controls and the clickable legend: "
                      "colour_by (class, cancer, cluster, area_fine = body system, therapeutic_area_proxy = cluster type, "
-                     "gwas_any = has GWAS evidence, prev_known = prevalence available, conf_rank = overall confidence of the disease briefing), size_by (a count field or "
-                     "prev_norm = prevalence rank; 'none' = uniform), show_only (keep only diseases with evidence of one "
+                     "conf_rank = overall confidence of the disease briefing), size_by (a count field or "
+                     "drug_count / drug_approved = drugs; 'none' = uniform), show_only (keep only diseases with evidence of one "
                      "kind), hide_categories (legend entries to switch off for the current colour mode) and hover_fields "
                      "(extra fields shown in the 'For this view' part of the hover card; the page labels what the hover "
                      "shows). Pass hover_note to explain why the hover changed (e.g. 'GWAS evidence, as you asked').",
          input_schema={"type": "object", "properties": {
-             "colour_by": {"type": "string", "enum": ["class", "cancer", "cluster", "area_fine", "therapeutic_area_proxy", "gwas_any", "prev_known", "conf_rank"]},
-             "size_by": {"type": "string", "enum": ["none", "symptom_count", "gene_count", "pathway_count", "gwas_assoc", "gwas_genes_ot", "prev_norm"]},
-             "show_only": {"type": "string", "enum": ["all", "gwas_any", "prev_known", "gene_count", "symptom_count", "pathway_count"]},
+             "colour_by": {"type": "string", "enum": ["class", "cancer", "cluster", "area_fine", "therapeutic_area_proxy", "conf_rank"]},
+             "size_by": {"type": "string", "enum": ["none", "symptom_count", "gene_count", "pathway_count", "drug_count", "drug_approved"]},
+             "show_only": {"type": "string", "enum": ["all", "gene_count", "symptom_count", "pathway_count"]},
              "hide_categories": {"type": "array", "items": {"type": "string"}},
-             "hover_fields": {"type": "array", "items": {"type": "string", "enum": ["symptom_count", "gene_count", "pathway_count", "gwas_assoc", "gwas_genes_ot", "gwas_any", "prev_norm", "prev_known", "area_fine", "therapeutic_area_proxy"]}},
+             "hover_fields": {"type": "array", "items": {"type": "string", "enum": ["symptom_count", "gene_count", "pathway_count", "drug_count", "drug_approved", "area_fine", "therapeutic_area_proxy"]}},
              "hover_note": {"type": "string"},
              "reset": {"type": "boolean", "description": "back to the default encoding and hover"}}}),
     dict(name="annotate_by_field",
-         description="Annotate every disease that has a kind of evidence, e.g. 'annotate all diseases with GWAS' -> "
-                     "field=gwas_any. Numeric fields take min_value (default 1) / max_value; categorical fields take "
+         description="Annotate every disease that has a kind of evidence, e.g. 'annotate all diseases with pathway evidence' -> "
+                     "field=pathway_count. Numeric fields take min_value (default 1) / max_value; categorical fields take "
                      "value. Draws a named map layer, adds the field to the hover card's 'For this view' part, and returns "
                      "the count, the split by rare/common and the top diseases so you can explain the pattern.",
          input_schema={"type": "object", "properties": {
-             "field": {"type": "string", "enum": ["symptom_count", "gene_count", "pathway_count", "gwas_assoc", "gwas_genes_ot", "gwas_any", "prev_norm", "prev_known", "area_fine", "therapeutic_area_proxy"]},
+             "field": {"type": "string", "enum": ["symptom_count", "gene_count", "pathway_count", "drug_count", "drug_approved", "area_fine", "therapeutic_area_proxy"]},
              "min_value": {"type": "number"}, "max_value": {"type": "number"}, "value": {"type": "string"},
              "label": {"type": "string"}, "zoom": {"type": "boolean"}, "colour": {"type": "string"},
              "size_by_field": {"type": "boolean", "description": "also size points by this field"}},
@@ -671,8 +671,8 @@ The page has no pair panel: to compare two diseases call score_pair and report t
 (removes everything you drew or selected, not the user's own marks), highlight_on_map, \
 clear_highlight, set_map_view (colour mode, zoom to fit / query / neighbours / drug / a layer / ids, zoom factor, \
 pan or box tool, save PNG), set_map_encoding (colour by / size by / show only / hide legend \
-categories / hover fields, like the map's own controls) and annotate_by_field ("annotate all diseases with GWAS" -> \
-field=gwas_any; it draws a layer and adds the field to the hover card). When you change what the hover shows, say so \
+categories / hover fields, like the map's own controls) and annotate_by_field ("annotate all diseases with pathway evidence" -> \
+field=pathway_count; it draws a layer and adds the field to the hover card). When you change what the hover shows, say so \
 in one short sentence;
 - drugs: search_drugs, get_drug_diseases, select_drug (status symbols on the map, optional status filter and zoom), \
 set_drug_status_filter, clear_drug. Drug answers list every link: tag hub-disease links "(hub disease)" from the hub \

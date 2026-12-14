@@ -94,6 +94,7 @@ diseases is called coherent when its mean member-pair score is above 0.63 (99th 
 | drugs: first trials | `zenodo/event_time/event_percentiles.parquet` (8,064 compounds, 74,345 drug-disease pairs, first-trial year 1996-2021) |
 | drugs: approved / failed / ongoing | `derived/si_mechanism_timelines/mechanism_timeline_*_indications.tsv` (SI drug classes: 222 approved, 611 failed or ongoing pairs) |
 | drug names | `raw/chembl/compound_names.tsv.gz` (ChEMBL 37 preferred names; web interface only) |
+| drug trial phase | `raw/drug_trials/trial_phase.tsv.gz` (highest trial phase of 69,328 drug-disease pairs; web interface only) |
 
 ## Pair view ("why are these two close?")
 
@@ -109,8 +110,9 @@ manuscript uses tables that are not released.
 - One model: the final gene-anchored model, cosine scores; no decoder probabilities and no earlier releases.
 - The drug layer has two levels of detail. Every drug with a first-trial record (8,064 compounds) can be searched and drawn
   on the map, with the first-trial year of each disease; names are ChEMBL 37 names (other ids, mostly Pharmaprojects, are
-  shown as ids). Approved, failed or ongoing status, trial counts and trial ids exist only for the drug classes of the SI
-  mechanism timelines; other drug-disease links are shown as "Trial, phase n/a". There is no benchmark-holdout flag.
+  shown as ids), and the highest trial phase (1-4) of 69,328 of the 74,345 drug-disease links. Approved, failed or ongoing
+  status, trial counts and trial ids exist only for the drug classes of the SI
+  mechanism timelines; links without a recorded phase are shown as "Trial, phase n/a". There is no benchmark-holdout flag.
 - No GWAS and prevalence annotations and no standalone HTML page: the release
   has no such tables.
 - The pair trace is the release-graph trace above (module-level detail only for the Figure 4 pairs).

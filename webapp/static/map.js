@@ -166,15 +166,15 @@
       '<label>Color <select class="map-colour"><option value="class">rare / common</option>' +
       '<option value="cancer">cancer / non-cancer</option>' +
       '<option value="cluster" selected>cluster</option><option value="area_fine">body system</option>' +
-      '<option value="therapeutic_area_proxy">cluster type</option><option value="gwas_any">GWAS evidence</option><option value="conf_rank">confidence</option>' +
-      '<option value="prev_known">prevalence known</option>' +
+      '<option value="therapeutic_area_proxy">cluster type</option><option value="conf_rank">confidence</option>' +
+      '' +
       '<option value="gene_count">genes (has / none)</option><option value="symptom_count">symptoms (has / none)</option>' +
       '<option value="pathway_count">pathways (has / none)</option></select></label>' +
       '<label>Size <select class="map-size"><option value="none" selected>uniform</option>' +
       '<option value="symptom_count">symptoms (HPO)</option><option value="gene_count">genes</option>' +
-      '<option value="pathway_count">pathways</option><option value="gwas_assoc">GWAS hits</option>' +
+      '<option value="pathway_count">pathways</option>' +
       '<option value="drug_count">drugs</option><option value="drug_approved">approved drugs</option>' +
-      '<option value="prev_norm">prevalence</option></select></label>' +
+      '</select></label>' +
       '<label class="map-lbl-toggle" title="Show cluster names when zoomed out"><input type="checkbox" class="map-labels" checked> names</label>' +
       '<span class="map-modebar" role="toolbar" aria-label="Map tools"><button type="button" class="mb-btn" data-act="zoomin" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 2v10M2 7h10" /></svg></button><button type="button" class="mb-btn" data-act="zoomout" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 7h10" /></svg></button><button type="button" class="mb-btn" data-act="pan" title="Pan (drag)" aria-label="Pan (drag)"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 1v12M1 7h12M7 1l-2 2M7 1l2 2M7 13l-2-2M7 13l2-2M1 7l2-2M1 7l2 2M13 7l-2-2M13 7l-2 2" /></svg></button><button type="button" class="mb-btn" data-act="box" title="Box zoom (drag a rectangle; or Shift+drag)" aria-label="Box zoom (drag a rectangle; or Shift+drag)"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="2" width="10" height="10" stroke-dasharray="2 1.5" /></svg></button><button type="button" class="mb-btn" data-act="reset" title="Reset view (or double-click)" aria-label="Reset view (or double-click)"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" /></svg></button><button type="button" class="mb-btn" data-act="png" title="Download map as PNG" aria-label="Download map as PNG"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 4h2l1-2h4l1 2h2v8H2z" /><circle cx="7" cy="8" r="2.2" /></svg></button></span>' +
       '<span class="map-status"></span></div>' +

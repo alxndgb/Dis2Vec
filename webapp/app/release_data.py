@@ -22,6 +22,7 @@ Model: the final (gene-anchored) DisAtlas ensemble of the manuscript, 5 seeds (4
 | drug-disease first trials    | zenodo/event_time/event_percentiles.parquet (compound, disease, first-trial year) |
 | drug status (SI classes)     | derived/si_mechanism_timelines/mechanism_timeline_*_indications.tsv             |
 | drug names                   | raw/chembl/compound_names.tsv.gz (ChEMBL 37)                                    |
+| drug trial phase             | raw/drug_trials/trial_phase.tsv.gz (highest phase per drug-disease pair)        |
 
 Everything is loaded lazily, once, and cached in memory; nothing here writes.
 """
@@ -64,6 +65,8 @@ FILES = dict(
     drug_si_approved="derived/si_mechanism_timelines/mechanism_timeline_approved_indications.tsv",
     drug_si_failed_ongoing="derived/si_mechanism_timelines/mechanism_timeline_failed_ongoing_indications.tsv",
     chembl_names="raw/chembl/compound_names.tsv.gz",
+    trial_phase="raw/drug_trials/trial_phase.tsv.gz",
+    body_system_classes="raw/mondo/body_system_classes.tsv",
 )
 
 
@@ -249,3 +252,16 @@ def drug_si_failed_ongoing() -> pd.DataFrame:
 def chembl_names() -> pd.DataFrame:
     """chembl_id, pref_name, max_phase, matched_by (ChEMBL 37)."""
     return pd.read_csv(path(FILES["chembl_names"]), sep="\t", keep_default_na=False, dtype={"chembl_id": str, "pref_name": str})
+
+
+@functools.lru_cache(maxsize=1)
+def trial_phase() -> pd.DataFrame:
+    """compound_id, disease_id, max_phase (1-4): highest trial phase of the event-time drug-disease pairs (phase only)."""
+    return pd.read_csv(path(FILES["trial_phase"]), sep="\t", dtype={"compound_id": str, "disease_id": str})
+
+
+@functools.lru_cache(maxsize=1)
+def body_system_names() -> dict:
+    """{MONDO id: name} of the 19 body-system classes (raw/mondo/body_system_classes.tsv)."""
+    t = pd.read_csv(path(FILES["body_system_classes"]), sep="\t", dtype=str)
+    return dict(zip(t["mondo_id"], t["name"]))

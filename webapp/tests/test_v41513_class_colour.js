@@ -9,7 +9,7 @@ assert.ok(/"high confidence": "#047857"/.test(mj) && /"medium confidence"/.test(
 assert.ok(/S\.colourBy === "conf_rank"\) \{ return v === 3/.test(mj), "categories");
 assert.ok(/S\.colourBy === "conf_rank"\) \{ ensureConf/.test(mj), "loaded on demand");
 assert.ok(/\/api\/guide\/confidence_all/.test(mj) && /def overall_level\(/.test(py), "server side");
-assert.ok(/"prev_known", "conf_rank"\]/.test(pt) && !/"prev_norm", "conf_rank"/.test(pt), "assistant: colour only");
+assert.ok(/"therapeutic_area_proxy", "conf_rank"\]/.test(pt) && !/"prev_norm", "conf_rank"/.test(pt), "assistant: colour only (no GWAS or prevalence in the release)");
 // the colours are those of the chat
 const col = (css, cls) => css.match(new RegExp("\\." + cls + " \\{ background: (#[0-9a-f]{6})"))[1];
 assert.strictEqual(col(cc, "cls-rare:not\\(\\.pv-act2\\)"), col(chat, "chat-msg a\\.md-map\\.cls-rare"));

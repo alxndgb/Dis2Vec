@@ -256,6 +256,7 @@ graph is reproduced exactly; the retrain is judged by the pre-registered parity 
 | `raw/broad_channels/` | 2 | `src/disatlas/graph/raw_build.py` |
 | `raw/channels/specific/` | 2 | `figures/SI/si_mechdist_degree_by_channel.py`, `notebooks/01_data_and_channels.ipynb`, `src/disatlas/graph/pfull_build.py`, `src/disatlas/rebuild/degree_distributions.py`, `src/disatlas/rebuild/powerlaw_csn.py` |
 | `raw/chembl/` | 1 | `scripts/maintainer/stage_webapp_drug_names.py`, `webapp/app/drugs.py`, `webapp/app/release_data.py` |
+| `raw/drug_trials/` | 1 | `webapp/app/drugs.py`, `webapp/app/release_data.py` |
 | `raw/gencc/` | 1 | `src/disatlas/graph/raw_build.py`, `webapp/app/atlas_guide.py` |
 | `raw/go/` | 1 | `figures/SI/si_rare_common_transfer.py`, `scripts/maintainer/stage_cluster_theme_inputs.py`, `src/disatlas/channels/broad.py`, `src/disatlas/rebuild/cluster_themes.py`, `webapp/app/atlas_guide.py`, `webapp/app/chat.py`, `webapp/app/map_links.py`, `webapp/app/pair_figure.py`, `webapp/app/release_data.py`, `webapp/app/walk_trace.py`, `webapp/tests/test_groups.py`, `webapp/tests/test_map_links.py`, `webapp/tests/test_pair_figure.py` |
 | `raw/hpo/` | 2 | `figures/SI/si_rare_common_transfer.py`, `src/disatlas/channels/broad.py`, `src/disatlas/graph/raw_build.py`, `src/disatlas/rebuild/cluster_themes.py`, `webapp/app/chat.py`, `webapp/app/evidence.py`, `webapp/app/page_tools.py`, `webapp/app/release_data.py`, `webapp/app/walk_trace.py` |

@@ -39,6 +39,11 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
 
 
+def _clean(v):
+    """None for missing values (NaN from the tables), so a card is always valid JSON."""
+    return None if v is None or (isinstance(v, float) and v != v) else v
+
+
 def _nonempty(x) -> bool:
     return isinstance(x, str) and bool(x.strip())
 
@@ -66,18 +71,29 @@ def _build() -> dict:
     names = {"CHEMBL:" + i: n.title() if n.isupper() else n for i, n in zip(cn["chembl_id"], cn["pref_name"]) if n}
     max_phase = {"CHEMBL:" + i: p for i, p in zip(cn["chembl_id"], cn["max_phase"])}
     ev = rd.drug_events().copy()
-    ev["status"], ev["n_trials"], ev["status_class"], ev["nct"] = "other", 0, "trial recorded", None
+    tp = rd.trial_phase() if rd.exists("trial_phase") else pd.DataFrame(columns=["compound_id", "disease_id", "max_phase"])
+    ev = ev.merge(tp, on=["compound_id", "disease_id"], how="left")
+    ev["trial_phase"] = ev.pop("max_phase").fillna(0).astype(int)
+    ev["status"] = ["phase%d" % p if p >= 1 else "other" for p in ev["trial_phase"]]
+    ev["n_trials"], ev["status_class"], ev["nct"] = 0, "trial recorded", None
     ev["approval_date"], ev["approval_source"], ev["si_name"] = None, None, None
     si = _si_rows(names)
     df = pd.concat([si, ev], ignore_index=True)
     rank = {s: i for i, s in enumerate(STATUSES)}
     df["_r"] = df["status"].map(rank)
     first = ev.set_index(["compound_id", "disease_id"])["first_year"]
+    phase = ev.set_index(["compound_id", "disease_id"])["trial_phase"]
     df["first_year"] = [first.get((c, d)) for c, d in zip(df["compound_id"], df["disease_id"])]
     df = df.sort_values(["compound_id", "disease_id", "_r"], kind="stable").drop_duplicates(["compound_id", "disease_id"])
+    # an SI row keeps its status class, trial count and trial id even when the trial records give a higher phase
+    si_info = si.drop_duplicates(["compound_id", "disease_id"]).set_index(["compound_id", "disease_id"])
+    for col in ("status_class", "nct", "n_trials", "approval_date", "approval_source"):
+        m = si_info[col].to_dict()
+        df[col] = [m.get((c, d), v) for c, d, v in zip(df["compound_id"], df["disease_id"], df[col])]
     si_label = dict(zip(si["compound_id"], si["si_name"]))
     df["compound_label"] = [names.get(c) or si_label.get(c) or c for c in df["compound_id"]]
-    df["max_phase"] = [4 if s == "approved" else 3 if s == "phase3" else 2 if s == "phase2" else 0 for s in df["status"]]
+    df["max_phase"] = [max(int(phase.get((c, d), 0) or 0), 4 if s == "approved" else 3 if s == "phase3" else 2 if s == "phase2" else 0)
+                       for c, d, s in zip(df["compound_id"], df["disease_id"], df["status"])]
     df["holdout"] = False
     df = df.reset_index(drop=True)
     by = {c: ix for c, ix in df.groupby("compound_id").indices.items()}
@@ -186,9 +202,9 @@ def drug_diseases(request: Request, id: str = Query(..., description="compound_i
             off[r.status] += 1
             continue
         row = dict(disease_id=r.disease_id, label=store.labels[i], status=r.status, max_phase=int(r.max_phase),
-                   n_trials=int(r.n_trials), approval_source=r.approval_source, holdout=False,
+                   n_trials=int(r.n_trials), approval_source=_clean(r.approval_source), holdout=False,
                    first_year=None if pd.isna(r.first_year) else int(r.first_year),
-                   status_class=r.status_class, nct=r.nct if isinstance(r.nct, str) else None,
+                   status_class=_clean(r.status_class), nct=r.nct if isinstance(r.nct, str) else None,
                    approval_date=r.approval_date if isinstance(r.approval_date, str) else None)
         on.append(row)
     counts = {s: sum(1 for x in on if x["status"] == s) for s in STATUSES}
