@@ -18,7 +18,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 if [ -f "$HERE/.env" ]; then
-  if [ "$(stat -c %a "$HERE/.env")" != "600" ]; then echo "webapp/.env must be mode 600 (chmod 600 webapp/.env)" >&2; exit 1; fi
+  if [ "$({ stat -c %a "$HERE/.env" 2>/dev/null || stat -f %Lp "$HERE/.env"; })" != "600" ]; then echo "webapp/.env must be mode 600 (chmod 600 webapp/.env)" >&2; exit 1; fi
   set -a; . "$HERE/.env"; set +a
 fi
 PY="${PYTHON:-$REPO/.venv/bin/python}"

@@ -6,7 +6,8 @@ Computed once from the release data (through release_data):
   pathway_count           Reactome lowest-level pathways that contain any of the disease's genes (raw/reactome)
   area_fine               MONDO body-system class (raw/mondo/mondo_body_system_13021.tsv; 'multiple' if more than one)
   therapeutic_area_proxy  theme of the disease's K = 55 cluster (Table S10; cluster_summary_k55.parquet)
-The release has no GWAS, prevalence or drug tables, so those columns of the earlier web app are not served.
+  drug_count, drug_approved  distinct drugs per disease from the drug index (app/drugs.py: event-time first trials, SI timelines)
+The release has no GWAS or prevalence tables, so those columns of the earlier web app are not served.
 
   GET /api/annotations?release=          columns for every map point + field descriptions + coverage
   GET /api/annotations/gwas/{disease_id} 404 (no GWAS data in the release)
@@ -32,6 +33,9 @@ FIELDS = {
     "pathway_count": ("Pathways (Reactome, via genes)", "count", "Reactome lowest-level pathways containing any of the disease's genes"),
     "area_fine": ("Body system", "cat", "MONDO body-system class of the disease ('multiple' if more than one)"),
     "therapeutic_area_proxy": ("Cluster type", "cat", "theme of the disease's cluster (Table S10)"),
+    "drug_count": ("Drugs (trial or approved)", "count",
+                   "distinct drugs with a recorded trial (event-time data, 1996-2021) or an FDA approval (SI mechanism-timeline classes)"),
+    "drug_approved": ("Approved drugs (SI classes)", "count", "distinct drugs FDA-approved for this disease, SI mechanism-timeline classes only"),
 }
 SERVED = list(FIELDS)
 
@@ -72,6 +76,15 @@ def _build(release: str) -> dict:
         therapeutic_area_proxy=[cl.get(d) for d in ids],
     )
     cols["gene_src"] = [""] * len(ids)
+    try:
+        from . import drugs
+        D = drugs._load()["df"]
+        dc = D.groupby("disease_id")["compound_id"].nunique().to_dict()
+        da = D[D["status"] == "approved"].groupby("disease_id")["compound_id"].nunique().to_dict()
+        cols["drug_count"] = [int(dc.get(d, 0)) for d in ids]
+        cols["drug_approved"] = [int(da.get(d, 0)) for d in ids]
+    except Exception:  # noqa: BLE001 - drug index unavailable: no drug columns
+        pass
     cov = {k: sum(1 for v in col if v not in (None, 0)) for k, col in cols.items() if k != "gene_src"}
     return dict(release=release, ids=ids, pos={d: i for i, d in enumerate(ids)}, columns=cols, gwas={},
                 coverage=dict(n=len(ids), **cov))

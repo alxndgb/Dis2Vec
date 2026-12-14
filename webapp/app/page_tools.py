@@ -1,8 +1,8 @@
 """Page awareness and page control for the DisAtlas assistant.
 
 The browser sends a snapshot of the whole page with every chat message (``context["page"]``, built by
-static/agent_bridge.js): release, selected disease, pair A/B, the neighbour table and its settings,
-the map (colour mode, zoom, tool, annotation layers, what is in view), highlights and which
+static/agent_bridge.js): release, selected disease, pair A/B, the neighbour table and its settings, the selected drug
+and its status filter, the map (colour mode, zoom, tool, annotation layers, what is in view), highlights and which
 panels are open. ``context_text`` turns it into a compact prefix on the user's prompt, so the assistant always knows
 what the user is looking at; ``get_page_state`` returns the full snapshot plus the actions taken so far this turn.
 
@@ -10,7 +10,8 @@ Control tools append UI actions. chat.py streams each new action to the browser 
 the tool returns, so the page changes while the assistant is still working (the final event repeats them for clients
 that missed the stream). Every action is something a user can also do by hand on the page.
 
-The release has no drug tables, so there are no drug tools.
+Drug data comes from app/drugs.py (release data: first-trial records for every drug, approved / failed / ongoing status
+for the SI mechanism-timeline classes, ChEMBL names). Rows on hub diseases get hub=true here.
 """
 from __future__ import annotations
 
@@ -53,11 +54,11 @@ class ActionList(list):
 SPECS = [
     dict(name="get_page_state",
          description="Read what the user currently sees on the DisAtlas page: release, selected query disease, pair "
-                     "A/B and its score, neighbour table (settings and top rows), "
-                     "annotated diseases, map colour mode / zoom / tool / annotation layers / diseases in "
+                     "A/B and its score, neighbour table (settings and top rows), selected drug with its status "
+                     "filter and annotated diseases, map colour mode / zoom / tool / annotation layers / diseases in "
                      "view, highlight, and open panels. Includes the actions you already took this turn.",
          input_schema={"type": "object", "properties": {
-             "section": {"type": "string", "enum": ["all", "query", "neighbours", "map", "panels"],
+             "section": {"type": "string", "enum": ["all", "query", "neighbours", "drug", "map", "panels"],
                          "description": "limit the answer to one part of the page (default all)"}}}),
     dict(name="find_diseases",
          description="Find diseases on the map that relate to a concept, by any mix of: name terms (whole words in the "
@@ -117,14 +118,42 @@ SPECS = [
              "k": {"type": "integer", "enum": [25] + list(range(50, 501, 50))},
              "by": {"type": "string", "enum": ["probability", "cosine"]},
              "disease_class": {"type": "string", "enum": ["all", "rare", "common"]}}}),
+    dict(name="search_drugs",
+         description="Search the drug index (release data: first-trial records 1996-2021 for every drug; approved, failed or ongoing status only for the SI mechanism-timeline drug classes) by name or compound id. Returns "
+                     "compound ids with counts of approved indications, diseases and trials.",
+         input_schema={"type": "object", "properties": {"query": {"type": "string"},
+                                                        "limit": {"type": "integer"}}, "required": ["query"]}),
+    dict(name="get_drug_diseases",
+         description="Diseases recorded for one drug (compound id from search_drugs) with development status "
+                     "(approved, highest trial phase where the release records it, else 'Trial, phase n/a' with the first-trial year) on this release's map, plus counts off the map.",
+         input_schema={"type": "object", "properties": {"compound_id": {"type": "string"},
+                                                        "status": {"type": "array", "items": {"type": "string",
+                                                                   "enum": STATUSES}},
+                                                        "limit": {"type": "integer"}},
+                       "required": ["compound_id"]}),
+    dict(name="select_drug",
+         description="Select a drug in the Query panel so the map draws its diseases with one symbol per status "
+                     "(star approved, circle phase 4, triangle phase 3, square phase 2, diamond phase 1, x other). "
+                     "Optionally show only some statuses and zoom to them.",
+         input_schema={"type": "object", "properties": {
+             "compound_id": {"type": "string"},
+             "show_status": {"type": "array", "items": {"type": "string", "enum": STATUSES},
+                             "description": "statuses to show (default all)"},
+             "zoom": {"type": "boolean"}}, "required": ["compound_id"]}),
+    dict(name="set_drug_status_filter",
+         description="Show only these development statuses for the selected drug (the status chips).",
+         input_schema={"type": "object", "properties": {"show_status": {"type": "array", "items": {
+             "type": "string", "enum": STATUSES}}}, "required": ["show_status"]}),
+    dict(name="clear_drug", description="Remove the selected drug from the map.",
+         input_schema={"type": "object", "properties": {}}),
     dict(name="set_map_view",
          description="Control the map like the toolbar does: colour mode (class = rare/common, cancer, cluster), "
-                     "zoom to a target (fit = whole map, query, neighbours, highlight, a layer label, or a list "
+                     "zoom to a target (fit = whole map, query, neighbours, highlight, drug, a layer label, or a list "
                      "of ids), zoom in/out by a factor, pan/box-zoom tool, or save the map as PNG. Zooming is gentle: the "
                      "frame is padded and capped (about 3.5x the whole-map view), and the page shows a 'Back to full map' button.",
          input_schema={"type": "object", "properties": {
              "colour": {"type": "string", "enum": ["class", "cancer", "cluster", "area_fine", "therapeutic_area_proxy", "gwas_any", "prev_known", "conf_rank"]},
-             "zoom_to": {"type": "string", "description": "fit | query | selection | neighbours | highlight | layer:<label>"},
+             "zoom_to": {"type": "string", "description": "fit | query | selection | neighbours | highlight | drug | layer:<label>"},
              "zoom_ids": _IDS,
              "zoom_factor": {"type": "number", "description": ">1 zooms in, <1 out"},
              "tool": {"type": "string", "enum": ["pan", "box"]},
@@ -171,11 +200,9 @@ SPECS = [
              "size_by_field": {"type": "boolean", "description": "also size points by this field"}},
                        "required": ["field"]}),
 ]
-DRUG_TOOLS: set = set()                # the drug tools of earlier builds are not offered (no drug tables)
-# pair panel removed from the page; the release has no drug tables, so the drug tools are not offered
-SPECS = [s for s in SPECS if s["name"] != "set_pair_disease"]
+SPECS = [s for s in SPECS if s["name"] != "set_pair_disease"]   # pair panel removed from the page
 NAMES = {s["name"] for s in SPECS}
-CONTROL = NAMES - {"get_page_state", "find_diseases"}
+CONTROL = NAMES - {"get_page_state", "find_diseases", "search_drugs", "get_drug_diseases"}
 
 
 # ---------------------------------------------------------------------------------------------------- page text
@@ -263,6 +290,8 @@ def context_text(ctx: dict, store) -> str:
                            + ("" if (dr.get('shading') or {}).get(k + "_shown", True) else " hidden by the user's toggle")
                            for k, t in (("hub", "hub-disease"), ("holdout", "benchmark-holdout"))
                            if ((dr.get('shading') or {}).get('counts') or {}).get(k)))
+    else:
+        L.append("selected drug: none")
     hl = page.get("highlight") or {}
     if hl.get("n"):
         L.append(f"highlight: {hl.get('n')} diseases ({hl.get('label') or 'unlabelled'})")
@@ -417,6 +446,17 @@ def find_diseases(store, args: dict) -> dict:
             **({"go_ids_without_genes": unknown_go[:20]} if unknown_go else {})}
 
 
+def _drug_payload(store, cid: str) -> dict:
+    from . import drugs
+    req = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(reg=SimpleNamespace(get=lambda _r: store))))
+    try:
+        return drugs.drug_diseases(req, id=cid, release=store.version)
+    except Exception as e:  # noqa: BLE001 - FastAPI HTTPException (404 unknown drug) -> tool error
+        if hasattr(e, "detail"):
+            raise KeyError(str(e.detail)) from None
+        raise
+
+
 def _section(page: dict, sec: str | None):
     if not sec or sec == "all":
         return page
@@ -440,6 +480,24 @@ def run(store, name: str, args: dict, actions) -> tuple[dict, int]:
     if name == "find_diseases":
         r = find_diseases(store, args)
         return r, r.get("returned", 0)
+    if name == "search_drugs":
+        from . import drugs
+        r = drugs.search_drugs(q=str(args.get("query", "")), limit=max(1, min(int(args.get("limit") or 10), 50)))
+        return r, len(r["results"])
+    if name == "get_drug_diseases":
+        r = _drug_payload(store, str(args["compound_id"]))
+        want = set(args.get("status") or [])
+        rows = [dict(x, hub=display_rules.is_hub(x["disease_id"]), holdout=bool(x.get("holdout")))
+                for x in r["on_map"] if not want or x["status"] in want]
+        lim = max(1, min(int(args.get("limit") or 60), 300))
+        return {"release": store.version, "compound_id": r["compound_id"], "label": r["label"], "counts": r["counts"],
+                "off_map": r["off_map"], "n_on_map": len(r["on_map"]), "rows": rows[:lim],
+                "n_hub_links": sum(x["hub"] for x in rows), "n_holdout_links": sum(x["holdout"] for x in rows),
+                "note": "status = approved indication (FDA, SI mechanism-timeline classes only), else the highest trial phase the "
+                        "release records, else 'other' = a trial is recorded (first_year = first-trial year in the event-time data) but "
+                        "its phase is not in the release. Every link is included: hub=true marks a hub disease (top 1% by number of "
+                        "neighbours; say 'hub disease'). Say which statuses come from the SI classes and which are trial records only."}, \
+            len(rows)
     if name == "annotate_map":
         ids = [i for i in args.get("ids", []) if i in store.pos][:500]
         lab = str(args.get("label") or "assistant")[:60]
@@ -482,6 +540,18 @@ def run(store, name: str, args: dict, actions) -> tuple[dict, int]:
             return {"error": "give at least one of k, by, disease_class"}, 0
         A({"type": "nb_options", **a})
         return {"ok": True, **a}, 1
+    if name == "select_drug":
+        r = _drug_payload(store, str(args["compound_id"]))        # validates the id (404 -> error)
+        show = [s for s in (args.get("show_status") or []) if s in STATUSES]
+        A({"type": "select_drug", "compound_id": r["compound_id"], "label": r["label"], "show_status": show,
+           "zoom": bool(args.get("zoom"))})
+        return {"ok": True, "label": r["label"], "counts_on_map": r["counts"], "n_off_map": r["n_off_map"]}, 1
+    if name == "set_drug_status_filter":
+        A({"type": "drug_filter", "show_status": [s for s in args.get("show_status", []) if s in STATUSES]})
+        return {"ok": True}, 1
+    if name == "clear_drug":
+        A({"type": "clear_drug"})
+        return {"ok": True}, 1
     if name == "set_map_encoding":
         a = {k: args[k] for k in ("colour_by", "size_by", "show_only", "hide_categories", "hover_fields", "hover_note",
                                   "reset") if args.get(k) is not None}
@@ -570,6 +640,11 @@ def label(store, name: str, args: dict) -> str:
         "clear_selection": "Clearing the disease selection",
         "set_pair_disease": f"Setting pair {str(args.get('slot', '')).upper()} to {n('disease_id')}",
         "set_neighbour_options": "Changing neighbour table settings",
+        "search_drugs": f'Searching drugs for "{args.get("query", "")}"',
+        "get_drug_diseases": f"Reading diseases for drug {args.get('compound_id', '')}",
+        "select_drug": f"Selecting drug {args.get('compound_id', '')} on the map",
+        "set_drug_status_filter": "Filtering drug statuses",
+        "clear_drug": "Removing the drug from the map",
         "set_map_view": "Adjusting the map view",
         "set_map_encoding": "Changing what the map and hover show",
         "annotate_by_field": f"Annotating diseases by {args.get('field', '')}",
@@ -582,10 +657,10 @@ def label(store, name: str, args: dict) -> str:
 SYSTEM_NOTE = """
 ## The page (you see it and can operate it)
 You are embedded in the DisAtlas web page next to the map. Every user message starts with a "[Page the user is \
-looking at right now]" block: the release, selected query disease, pair A/B, neighbour table, \
-map colour mode / zoom / annotation layers, highlight and panels. Treat it as what the user sees; answer \
-questions such as "which disease is selected?" or "what is highlighted?" from it directly. Call get_page_state for \
-details (top neighbour rows, layer members, diseases in view). This release has no drug data: say so if asked about drugs.
+looking at right now]" block: the release, selected query disease, pair A/B, neighbour table, selected drug and its \
+statuses, map colour mode / zoom / annotation layers, highlight and panels. Treat it as what the user sees; answer \
+questions such as "which drug is selected?" or "what is highlighted?" from it directly. Call get_page_state for \
+details (top neighbour rows, drug diseases on the map, layer members, diseases in view).
 You can operate every part of the page the way the user can, and the page updates live while you work:
 - multi-selection: select_diseases (tags under the map; add / replace / remove, optional per-disease notes as \
 annotations, top_k=true for the Top-K table: one disease -> its neighbours, several -> ranked by the mean score over \
@@ -594,11 +669,15 @@ them), clear_selection. Clicking a point on the map toggles it in this selection
 The page has no pair panel: to compare two diseases call score_pair and report the score in your answer;
 - map: annotate_map (named coloured layers; layers stack, a repeated label replaces only that layer), clear_map_annotations, clear_annotations \
 (removes everything you drew or selected, not the user's own marks), highlight_on_map, \
-clear_highlight, set_map_view (colour mode, zoom to fit / query / neighbours / a layer / ids, zoom factor, \
+clear_highlight, set_map_view (colour mode, zoom to fit / query / neighbours / drug / a layer / ids, zoom factor, \
 pan or box tool, save PNG), set_map_encoding (colour by / size by / show only / hide legend \
 categories / hover fields, like the map's own controls) and annotate_by_field ("annotate all diseases with GWAS" -> \
 field=gwas_any; it draws a layer and adds the field to the hover card). When you change what the hover shows, say so \
 in one short sentence;
+- drugs: search_drugs, get_drug_diseases, select_drug (status symbols on the map, optional status filter and zoom), \
+set_drug_status_filter, clear_drug. Drug answers list every link: tag hub-disease links "(hub disease)" from the hub \
+flag; never leave them out. Approved / failed / ongoing status exists only for the SI mechanism-timeline drug classes; \
+other drugs have first-trial records only (say so);
 - panels and files: set_panels, download (neighbour CSV, map PNG).
 When the user asks to show, mark, annotate or find diseases related to a concept ("show diseases related to \
 complement"), resolve it with find_diseases (name terms plus the relevant gene symbols, and GO / HPO ids if useful), \

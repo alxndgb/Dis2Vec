@@ -11,7 +11,7 @@ Evidence sources (release data, read through release_data):
   gene-GO, GO BP names     raw/specific_channels/gene2go.parquet, raw/go/go_bp_terms.tsv.gz
   gene symbols and names   raw/ncbi_gene/gene_symbols.tsv.gz (NCBI Gene)
   Reactome pathways        raw/reactome/ensembl_pathway_leaf.tsv.gz (lowest-level pathways, with names)
-The release has no drug tables, so the briefing lists no drugs.
+Drugs come from drugs._load() (release data: first-trial records for every drug; approved / failed / ongoing for the SI classes).
 """
 from __future__ import annotations
 

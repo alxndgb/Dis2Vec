@@ -131,3 +131,22 @@ def test_traces(store):
     assert tr2["neighbours"]["frac_of_M2"].sum() == pytest.approx(1.0, abs=1e-9)
     v = pair_figure.build(dr.rank_walk_trace(tr2), tr2["M2"])
     json.dumps(v, allow_nan=False)
+
+
+@have_zenodo
+def test_drug_layer_from_release(store):
+    from types import SimpleNamespace as NS
+    from app import drugs, page_tools
+    I = drugs._load()
+    ev = rd.drug_events()
+    assert set(ev["compound_id"]) <= set(I["by"])                                   # every event-time compound is searchable
+    assert int((I["df"]["status"] == "approved").sum()) == len(rd.drug_si_approved().drop_duplicates(["drug", "disease_id"]))
+    hit = drugs.search_drugs(q="eculizumab", limit=1)["results"][0]
+    assert hit["compound_id"] == "CHEMBL:CHEMBL1201828" and hit["label"] == "Eculizumab" and hit["best"] == "approved"
+    req = NS(app=NS(state=NS(reg=NS(get=lambda _r: store))))
+    card = drugs.drug_diseases(req, id="CHEMBL1201828", release=None)
+    st = {r["disease_id"]: r["status"] for r in card["on_map"]}
+    assert st["MONDO:0100244"] == "approved" and st["MONDO:0016244"] == "approved"   # PNH, aHUS
+    json.dumps(card, allow_nan=False)
+    out, n = page_tools.run(store, "get_drug_diseases", {"compound_id": "CHEMBL:CHEMBL1201828"}, page_tools.ActionList({}))
+    assert n == len(out["rows"]) > 0 and "SI mechanism-timeline" in out["note"]

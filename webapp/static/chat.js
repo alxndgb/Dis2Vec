@@ -980,7 +980,7 @@
   const KEY_STORE = "disatlas.chatKey";
   const keyBtn = $(".chat-apikey-btn"), keyPanel = $(".chat-apikeys"), keyForm = $(".chat-apikey-form");
   const keyFields = $(".chat-apikey-fields"), keyMsg = $(".chat-apikey-msg");
-  let provider = "off", needsKey = false;
+  let provider = "off", needsKey = false, serverKeyLabel = null;
   function loadKey() { try { return JSON.parse(sessionStorage.getItem(KEY_STORE) || "null") || {}; } catch (e) { return {}; } }
   function saveKey(k) {
     try {
@@ -1005,6 +1005,7 @@
   function refreshKeyBtn() {
     keyBtn.hidden = provider === "off";
     keyBtn.textContent = hasKey() ? "Key ✓" : "Key";
+    keyBtn.title = hasKey() ? "Your own API key is in use (this tab only)" : serverKeyLabel ? "Using the default " + serverKeyLabel + " key; click to use your own" : "Your API key for the assistant (kept in this tab only)";
     keyBtn.classList.toggle("chat-apikey-missing", needsKey && !hasKey());
   }
   function keyFormHtml() {
@@ -1020,7 +1021,8 @@
       keyFields.innerHTML = keyFormHtml();
       const k = loadKey(), reg = keyForm.querySelector('[name="aws_region"]');
       if (reg && k.aws_region) reg.value = k.aws_region;
-      keyMsg.textContent = msg || (hasKey() ? "A key is set for this tab. Enter a new one to replace it." : "");
+      keyMsg.textContent = msg || (hasKey() ? "A key is set for this tab. Enter a new one to replace it."
+        : serverKeyLabel ? "No key of yours is set, so this server's default " + serverKeyLabel + " API key is used, and the cost is charged to " + serverKeyLabel + ". Enter your own key to be charged to it instead." : "");
     } else {
       keyFields.innerHTML = "";                       // never leave a typed key in the page
     }
@@ -1359,7 +1361,7 @@
     addMsg("system", "Chat assistant is not available on this server" + (reason ? ": " + esc(reason) : "") + ".");
   }
   fetch("/api/chat/status").then(r => r.json()).then(s => {
-    provider = s.provider || "off"; needsKey = !!s.needs_user_key; refreshKeyBtn();
+    provider = s.provider || "off"; needsKey = !!s.needs_user_key; serverKeyLabel = s.server_key_label || null; refreshKeyBtn();
     if (!s.enabled) return disable(s.reason);
     if (s.access === "locked") return disable("locked in this browser. Open this server\u2019s access link once in this browser (ask whoever runs it)");
     if (needsKey && !hasKey()) addMsg("system", "This server uses your own " + (provider === "bedrock" ? "Amazon Bedrock" : "Anthropic") + " API key for the assistant. Click <b>Key</b> above to add it; it is kept in this tab only.");

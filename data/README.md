@@ -240,7 +240,7 @@ graph is reproduced exactly; the retrain is judged by the pre-registered parity 
 | `derived/si_graph_channels/provenance_f/` | 3 | `figures/SI/si_graph_channels_schematic.py` |
 | `derived/si_heur_vs_ai/` | 1 | `scripts/maintainer/stage_figD.py`, `src/disatlas/rebuild/si_heur_vs_ai.py`, `tables/SI/table_heuristic_vs_ai.py` |
 | `derived/si_limitations/` | 2 | `figures/SI/si_bio_gap_numbers.py` |
-| `derived/si_mechanism_timelines/` | 7 | `figures/SI/si_bio_gap_numbers.py`, `figures/SI/si_complement_milestones.py`, `figures/SI/si_mechanism_coverage_slices.py` |
+| `derived/si_mechanism_timelines/` | 7 | `figures/SI/si_bio_gap_numbers.py`, `figures/SI/si_complement_milestones.py`, `figures/SI/si_mechanism_coverage_slices.py`, `scripts/maintainer/stage_webapp_drug_names.py`, `webapp/app/drugs.py`, `webapp/app/release_data.py` |
 | `derived/si_mechdist_pair_score/` | 4 | `figures/SI/si_mechdist_embedding_pair_score.py`, `src/disatlas/rebuild/mechdist_pair_score.py` |
 | `derived/si_rare_common/` | 17 | `figures/SI/si_cluster_rarecommon_numbers.py`, `figures/SI/si_rare_common_neighbour_coverage.py`, `figures/SI/si_rare_common_transfer.py`, `notebooks/04_si_biology.ipynb`, `scripts/maintainer/stage_ccplus_pairs.py`, `scripts/maintainer/stage_partner_universe.py`, `scripts/maintainer/stage_rc_annotation_counts.py`, `scripts/maintainer/stage_si_rare_common.py`, `scripts/maintainer/txgnn_partner_percentile.py`, `src/disatlas/rebuild/ccplus_strata.py`, `src/disatlas/rebuild/rc_coverage.py`, `tables/SI/table_rare_common_strata.py` |
 | `derived/threshold_sensitivity/` | 4 | `figures/SI/si_threshold_sensitivity.py`, `notebooks/03_si_robustness.ipynb` |
@@ -255,6 +255,7 @@ graph is reproduced exactly; the retrain is judged by the pre-registered parity 
 | `raw/bikg_habcd/` | 2 | `notebooks/01_data_and_channels.ipynb`, `src/disatlas/graph/raw_build.py`, `webapp/app/atlas_guide.py` |
 | `raw/broad_channels/` | 2 | `src/disatlas/graph/raw_build.py` |
 | `raw/channels/specific/` | 2 | `figures/SI/si_mechdist_degree_by_channel.py`, `notebooks/01_data_and_channels.ipynb`, `src/disatlas/graph/pfull_build.py`, `src/disatlas/rebuild/degree_distributions.py`, `src/disatlas/rebuild/powerlaw_csn.py` |
+| `raw/chembl/` | 1 | `scripts/maintainer/stage_webapp_drug_names.py`, `webapp/app/drugs.py`, `webapp/app/release_data.py` |
 | `raw/gencc/` | 1 | `src/disatlas/graph/raw_build.py`, `webapp/app/atlas_guide.py` |
 | `raw/go/` | 1 | `figures/SI/si_rare_common_transfer.py`, `scripts/maintainer/stage_cluster_theme_inputs.py`, `src/disatlas/channels/broad.py`, `src/disatlas/rebuild/cluster_themes.py`, `webapp/app/atlas_guide.py`, `webapp/app/chat.py`, `webapp/app/map_links.py`, `webapp/app/pair_figure.py`, `webapp/app/release_data.py`, `webapp/app/walk_trace.py`, `webapp/tests/test_groups.py`, `webapp/tests/test_map_links.py`, `webapp/tests/test_pair_figure.py` |
 | `raw/hpo/` | 2 | `figures/SI/si_rare_common_transfer.py`, `src/disatlas/channels/broad.py`, `src/disatlas/graph/raw_build.py`, `src/disatlas/rebuild/cluster_themes.py`, `webapp/app/chat.py`, `webapp/app/evidence.py`, `webapp/app/page_tools.py`, `webapp/app/release_data.py`, `webapp/app/walk_trace.py` |

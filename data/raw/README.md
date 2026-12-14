@@ -89,3 +89,12 @@ Read only by the web interface (`webapp/app/release_data.py`); no manuscript, SI
   CC0 (Reactome data licence). Pathway search, pathway enrichment of the briefing cards and shared pathways of the pair view.
 
 Upstream URLs and sha256 sums: `ncbi_gene/SOURCE.md`, `reactome/SOURCE.md`.
+
+## ChEMBL compound names for the web interface drug layer (`chembl/`)
+
+`chembl/compound_names.tsv.gz` (4,187 rows; `chembl_id`, `pref_name`, `max_phase`, `matched_by`): ChEMBL 37 preferred names
+and highest development phase of the 4,189 CHEMBL compound ids in `zenodo/event_time/event_percentiles.parquet`, plus ChEMBL
+molecules named like an SI mechanism-timeline drug. Fetched from the ChEMBL web services on 2026-12-13 by
+`scripts/maintainer/stage_webapp_drug_names.py`; CC BY-SA 3.0. Read only by the web interface (`webapp/app/drugs.py`), for
+drug names in drug search and the drug card (author exception for the web interface, 2026-12-13). `max_phase` is ChEMBL's
+drug-level phase over all indications, not a per-disease status. Source details: `chembl/SOURCE.md`.

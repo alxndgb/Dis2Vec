@@ -91,6 +91,9 @@ diseases is called coherent when its mean member-pair score is above 0.63 (99th 
 | MONDO groups, infectious rule, body systems | `raw/mondo/` |
 | hub rule, pair trace | `raw/training_graph/training_graph_edges.parquet` |
 | Figure 4 case-pair traces | `derived/fig4_evidence_trace/` |
+| drugs: first trials | `zenodo/event_time/event_percentiles.parquet` (8,064 compounds, 74,345 drug-disease pairs, first-trial year 1996-2021) |
+| drugs: approved / failed / ongoing | `derived/si_mechanism_timelines/mechanism_timeline_*_indications.tsv` (SI drug classes: 222 approved, 611 failed or ongoing pairs) |
+| drug names | `raw/chembl/compound_names.tsv.gz` (ChEMBL 37 preferred names; web interface only) |
 
 ## Pair view ("why are these two close?")
 
@@ -104,7 +107,11 @@ manuscript uses tables that are not released.
 ## Differences from the earlier internal web app
 
 - One model: the final gene-anchored model, cosine scores; no decoder probabilities and no earlier releases.
-- No drug layer, drug search or drug tools, no GWAS and prevalence annotations and no standalone HTML page: the release
+- The drug layer has two levels of detail. Every drug with a first-trial record (8,064 compounds) can be searched and drawn
+  on the map, with the first-trial year of each disease; names are ChEMBL 37 names (other ids, mostly Pharmaprojects, are
+  shown as ids). Approved, failed or ongoing status, trial counts and trial ids exist only for the drug classes of the SI
+  mechanism timelines; other drug-disease links are shown as "Trial, phase n/a". There is no benchmark-holdout flag.
+- No GWAS and prevalence annotations and no standalone HTML page: the release
   has no such tables.
 - The pair trace is the release-graph trace above (module-level detail only for the Figure 4 pairs).
 - The assistant runs in safe mode only (in-process tools and public literature APIs; no shell or file tools), keeps

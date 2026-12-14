@@ -19,6 +19,9 @@ Model: the final (gene-anchored) DisAtlas ensemble of the manuscript, 5 seeds (4
 | training graph               | raw/training_graph/training_graph_edges.parquet                                 |
 | Figure 4 case-pair traces    | derived/fig4_evidence_trace/*.tsv                                               |
 | FDA repurposing pairs        | raw/benchmarks/fda_repurposing/fda_repurposing_pairs.tsv                        |
+| drug-disease first trials    | zenodo/event_time/event_percentiles.parquet (compound, disease, first-trial year) |
+| drug status (SI classes)     | derived/si_mechanism_timelines/mechanism_timeline_*_indications.tsv             |
+| drug names                   | raw/chembl/compound_names.tsv.gz (ChEMBL 37)                                    |
 
 Everything is loaded lazily, once, and cached in memory; nothing here writes.
 """
@@ -57,6 +60,10 @@ FILES = dict(
     fig4_shares="derived/fig4_evidence_trace/trace_evidence_type_shares.tsv",
     fig4_cosines="derived/fig4_evidence_trace/case_cosines.tsv",
     fda_pairs="raw/benchmarks/fda_repurposing/fda_repurposing_pairs.tsv",
+    drug_events="zenodo/event_time/event_percentiles.parquet",
+    drug_si_approved="derived/si_mechanism_timelines/mechanism_timeline_approved_indications.tsv",
+    drug_si_failed_ongoing="derived/si_mechanism_timelines/mechanism_timeline_failed_ongoing_indications.tsv",
+    chembl_names="raw/chembl/compound_names.tsv.gz",
 )
 
 
@@ -217,3 +224,28 @@ def fda_pairs() -> set:
 
 def unit_rows(X: np.ndarray) -> np.ndarray:
     return X / np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-12)
+
+
+# ------------------------------------------------------------------ drugs
+@functools.lru_cache(maxsize=1)
+def drug_events() -> pd.DataFrame:
+    """compound_id, disease_id, first_year: one row per drug-disease pair with its first-trial year (event-time inputs)."""
+    e = pd.read_parquet(path(FILES["drug_events"]), columns=["compound_id", "event_v3", "y"])
+    e = e.rename(columns={"event_v3": "disease_id", "y": "first_year"}).astype({"compound_id": str, "disease_id": str})
+    return e.groupby(["compound_id", "disease_id"], as_index=False)["first_year"].min()
+
+
+@functools.lru_cache(maxsize=1)
+def drug_si_approved() -> pd.DataFrame:
+    return pd.read_csv(path(FILES["drug_si_approved"]), sep="\t", dtype={"disease_id": str})
+
+
+@functools.lru_cache(maxsize=1)
+def drug_si_failed_ongoing() -> pd.DataFrame:
+    return pd.read_csv(path(FILES["drug_si_failed_ongoing"]), sep="\t", dtype={"disease_id": str})
+
+
+@functools.lru_cache(maxsize=1)
+def chembl_names() -> pd.DataFrame:
+    """chembl_id, pref_name, max_phase, matched_by (ChEMBL 37)."""
+    return pd.read_csv(path(FILES["chembl_names"]), sep="\t", keep_default_na=False, dtype={"chembl_id": str, "pref_name": str})

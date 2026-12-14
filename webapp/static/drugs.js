@@ -137,7 +137,7 @@
     const rows = visibleRows().slice().sort((x, y) => rank(x) - rank(y) || (y.n_trials || 0) - (x.n_trials || 0) || String(x.label).localeCompare(String(y.label)));
     const top = rows.slice(0, 400).map((r) =>
       '<li' + (S && S.classes(r) ? ' class="' + S.classes(r) + '"' : "") + '><a href="#" data-id="' + esc(r.disease_id) + '" data-hover-id="' + esc(r.disease_id) + '" title="' + esc(r.label) + " · " + esc(r.disease_id) + " · " + esc(data.status_labels[r.status] || r.status) +
-      (r.n_trials ? " · " + r.n_trials + " trials" : "") + ' — click: zoom and add to selection"><span class="sym" style="color:' + COL[r.status] + '">' + SYM[r.status] + "</span>" +
+      (r.n_trials ? " · " + r.n_trials + " trials" : "") + (r.status_class && r.status_class !== "approved" && r.status_class !== "trial recorded" ? " · " + r.status_class : "") + (r.first_year ? " · first trial " + r.first_year + " (event-time data)" : "") + (r.nct ? " · " + r.nct : "") + ' — click: zoom and add to selection"><span class="sym" style="color:' + COL[r.status] + '">' + SYM[r.status] + "</span>" +
       esc(r.label) + "</a>" + (S ? S.tags(r) : "") + (r.n_trials ? ' <span class="meta">' + r.n_trials + "</span>" : "") + "</li>").join("");
     card.className = "card";
     const wasHidden = !dpop || dpop.hidden;
@@ -147,7 +147,8 @@
       '<button type="button" class="drug-zoom" title="Show these diseases on the map and zoom to them">show on map</button></div>' +
       '<div class="drug-ext"><span class="drug-moa meta"></span><span class="drug-ext-tags">' + extLinksHtml(data) + "</span></div>" +
       '<div class="drug-chips">' + (chips || '<span class="meta">no indications or trials recorded</span>') + "</div>" + shLegend +
-      (rows.length ? '<ul class="drug-list">' + top + "</ul>" + (rows.length > 400 ? '<div class="meta">+' + (rows.length - 400) + " more on the map</div>" : "") : "");
+      (rows.length ? '<ul class="drug-list">' + top + "</ul>" + (rows.length > 400 ? '<div class="meta">+' + (rows.length - 400) + " more on the map</div>" : "") : "") +
+      (data.note ? '<div class="meta drug-note">' + esc(data.note) + "</div>" : "");
     updateSummary();
     fillMoa(data);
   }
